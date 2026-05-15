@@ -16,17 +16,41 @@ sealed class AppResult<out T> {
 /**
  * A sealed type representing the category and details of an error.
  *
- * Currently supports three categories:
+ * Every subclass carries a human-readable [message]. Currently supports
+ * five categories:
  * - **Network**: connectivity failures (with optional root cause).
  * - **Server**: HTTP-level errors with a status code.
- * - **Unknown**: unexpected errors that do not fall into the above categories.
+ * - **Validation**: input validation failures (carries a [field] name).
+ * - **Business**: business-rule violations (e.g. wrong credentials).
+ * - **Unknown**: unexpected errors that do not fall into the above.
  *
- * Additional categories (e.g. serialization, auth) can be added as the project
- * evolves. Raw platform/library exceptions should be converted into [AppError]
+ * Raw platform/library exceptions should be converted into [AppError]
  * before propagating to upper layers.
  */
 sealed class AppError {
-    data class Network(val message: String, val cause: Throwable? = null) : AppError()
-    data class Server(val code: Int, val message: String) : AppError()
-    data class Unknown(val cause: Throwable? = null) : AppError()
+    abstract val message: String
+
+    data class Network(
+        override val message: String,
+        val cause: Throwable? = null,
+    ) : AppError()
+
+    data class Server(
+        val code: Int,
+        override val message: String,
+    ) : AppError()
+
+    data class Validation(
+        val field: String,
+        override val message: String,
+    ) : AppError()
+
+    data class Business(
+        override val message: String,
+    ) : AppError()
+
+    data class Unknown(
+        override val message: String,
+        val cause: Throwable? = null,
+    ) : AppError()
 }

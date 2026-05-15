@@ -1,9 +1,15 @@
 plugins {
     id("jensen.android.library")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
     namespace = "com.example.jensenkotlinapp.core.designsystem"
+
+    buildFeatures {
+        compose = true
+    }
+
     compileSdk {
         version = release(36) {
             minorApiLevel = 1

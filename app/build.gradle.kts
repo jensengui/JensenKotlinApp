@@ -1,9 +1,15 @@
 plugins {
     id("jensen.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
     namespace = "com.example.jensenkotlinapp"
+
+    buildFeatures {
+        compose = true
+    }
+
     compileSdk {
         version = release(36) {
             minorApiLevel = 1
@@ -32,6 +38,9 @@ android {
 }
 
 dependencies {
+    implementation(project(":feature:login"))
+    implementation(project(":data:auth"))
+    implementation(project(":domain:auth"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:logging"))
     implementation(platform(libs.androidx.compose.bom))
