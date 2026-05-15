@@ -1,4 +1,4 @@
-package com.example.jensenkotlinapp.ui.theme
+package com.example.jensenkotlinapp.core.designsystem
 
 import androidx.compose.ui.graphics.Color
 

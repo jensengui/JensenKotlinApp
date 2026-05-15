@@ -11,12 +11,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.jensenkotlinapp.ui.theme.JensenKotlinAppTheme
+import com.example.jensenkotlinapp.core.designsystem.JensenKotlinAppTheme
+import com.example.jensenkotlinapp.core.logging.AppLog
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        AppLog.i("MainActivity created")
         setContent {
             JensenKotlinAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->

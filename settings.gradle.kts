@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -24,3 +25,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "JensenKotlinApp"
 include(":app")
+include(":core:common")
+include(":core:model")
+include(":core:designsystem")
+include(":core:logging")
