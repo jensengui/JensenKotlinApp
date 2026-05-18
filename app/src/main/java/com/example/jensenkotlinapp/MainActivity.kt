@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.jensenkotlinapp.core.designsystem.JensenKotlinAppTheme
 import com.example.jensenkotlinapp.core.logging.AppLog
-import com.example.jensenkotlinapp.feature.login.LoginRoute
+import com.example.jensenkotlinapp.navigation.AppNavHost
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -15,16 +15,10 @@ class MainActivity : ComponentActivity() {
         AppLog.i("MainActivity created")
 
         val app = application as JensenKotlinApp
-        val loginUseCase = app.container.loginUseCase
 
         setContent {
             JensenKotlinAppTheme {
-                LoginRoute(
-                    loginUseCase = loginUseCase,
-                    onLoginSuccess = {
-                        AppLog.i("Login success — no destination yet")
-                    },
-                )
+                AppNavHost(appContainer = app.container)
             }
         }
     }
