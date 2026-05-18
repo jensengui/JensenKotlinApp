@@ -11,7 +11,8 @@
 | 01.5 | Logging — 日志基础设施 | 已完成 | d9638b8 | core:logging、AppLog 统一日志门面 |
 | 02 | Auth/Login — 第一个业务闭环 | 已完成 | ab456e5 | domain:auth、data:auth、feature:login、AppContainer |
 | 03 | App Shell & Navigation — 应用壳与导航 | 已完成 | 13d1e89/8276c60 | core:navigation、feature:home、AppNavHost、SessionManager |
-| 04 | Network Layer & Repository 标准化 | 已完成 | 未提交 | core:network（Retrofit+OkHttp+Kotlinx Serialization）、NetworkResult、SafeApiCall、SensitiveHeaderInterceptor、29 tests |
+| 04 | Network Layer & Repository 标准化 | 已完成 | f76b390/8c92ae4 | core:network（Retrofit+OkHttp+Kotlinx Serialization）、NetworkResult、SafeApiCall、SensitiveHeaderInterceptor、29 tests |
+| 05 | Local Storage & Session Persistence | 已完成 | 未提交 | core:datastore、domain:session、data:session、DataStore 持久化登录态、AppStartState 启动流程 |
 
 ## 模块依赖关系演进
 
@@ -58,6 +59,42 @@ Stage 04 新增模块依赖关系（纯 Kotlin，无 Android 依赖）:
 └── (test) junit
 ```
 
+```
+Stage 05
+┌──────────────┐
+│    :app      │
+│├── :feature:login
+│├── :feature:home
+│├── :data:auth
+│├── :data:session      ← 新增 data 模块
+│├── :domain:auth
+│├── :domain:session    ← 新增 domain 模块
+│├── :core:navigation
+│├── :core:designsystem
+│├── :core:common
+│├── :core:model
+│├── :core:logging
+│├── :core:network
+│├── :core:datastore    ← 新增 core 模块
+│└── :build-logic
+└──────────────────────
+
+Stage 05 新增模块依赖关系:
+
+domain:session  (Kotlin Library, 纯 Kotlin)
+├── kotlinx-coroutines-core
+
+data:session    (Android Library)
+├── :domain:session
+├── :core:datastore
+├── kotlinx-coroutines-core
+├── (test) kotlinx-coroutines-test
+└── (test) junit
+
+core:datastore  (Android Library, 不含业务 key)
+└── androidx-datastore-preferences
+```
+
 ## 每个阶段的关键限制
 
 - **Stage 01**: 纯基础设施，不包含业务逻辑。
@@ -65,10 +102,11 @@ Stage 04 新增模块依赖关系（纯 Kotlin，无 Android 依赖）:
 - **Stage 02**: 第一个业务闭环，验证 Clean Architecture 层间依赖规则。关键决策：暂不引入 Hilt，使用手动 DI。
 - **Stage 03**: 验证模块间导航隔离，feature 模块不依赖其他 feature。
 - **Stage 04**: 纯 Kotlin 模块，不依赖 core:logging、不引入 okhttp-logging、NetworkError 不暴露 Throwable、domain/feature 不依赖 core:network。
+- **Stage 05**: DataStore 持久化、删除旧的 app 内存 SessionManager、不保存 userId/displayName/token、feature 不感知 session。
 
 ## 后续阶段规划（待定）
 
-- Stage 05: 登录态持久化（DataStore）
-- Stage 06: 统一错误页面
-- Stage 07: Hilt 依赖注入迁移
-- Stage 08: 复杂导航参数（Safe Args 等价方案）
+- Stage 06: 真实网络接入（Auth API 对接 core:network）
+- Stage 07: 统一错误页面
+- Stage 08: Hilt 依赖注入迁移
+- Stage 09: 复杂导航参数（Safe Args 等价方案）
