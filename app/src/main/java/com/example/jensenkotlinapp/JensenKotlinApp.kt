@@ -1,24 +1,30 @@
 package com.example.jensenkotlinapp
 
 import android.app.Application
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import com.example.jensenkotlinapp.core.datastore.appPreferencesDataStore
 import com.example.jensenkotlinapp.data.auth.FakeAuthRepository
+import com.example.jensenkotlinapp.data.session.SessionRepositoryImpl
 import com.example.jensenkotlinapp.domain.auth.LoginUseCase
+import com.example.jensenkotlinapp.domain.session.ClearSessionUseCase
+import com.example.jensenkotlinapp.domain.session.MarkLoggedInUseCase
+import com.example.jensenkotlinapp.domain.session.ObserveSessionUseCase
+import com.example.jensenkotlinapp.domain.session.SessionRepository
 
-/**
- * Application-level container for manual dependency injection.
- *
- * Owns singleton instances of repositories, use cases, and other
- * long-lived dependencies. Replaced by Hilt in a future phase.
- */
 class JensenKotlinApp : Application() {
 
-    /** Shared dependency graph. */
     val container: AppContainer by lazy { AppContainer() }
 
-    /** Temporary composition root for the current phase. */
     inner class AppContainer {
+        val dataStore: DataStore<Preferences> = this@JensenKotlinApp.appPreferencesDataStore
+
+        val sessionRepository: SessionRepository = SessionRepositoryImpl(dataStore)
+        val observeSessionUseCase = ObserveSessionUseCase(sessionRepository)
+        val markLoggedInUseCase = MarkLoggedInUseCase(sessionRepository)
+        val clearSessionUseCase = ClearSessionUseCase(sessionRepository)
+
         val authRepository = FakeAuthRepository()
         val loginUseCase = LoginUseCase(authRepository)
-        val sessionManager = SessionManager()
     }
 }
