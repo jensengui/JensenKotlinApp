@@ -19,5 +19,6 @@ class JensenKotlinApp : Application() {
     inner class AppContainer {
         val authRepository = FakeAuthRepository()
         val loginUseCase = LoginUseCase(authRepository)
+        val sessionManager = SessionManager()
     }
 }
