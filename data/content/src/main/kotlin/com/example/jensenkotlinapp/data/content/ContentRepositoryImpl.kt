@@ -7,7 +7,7 @@ import com.example.jensenkotlinapp.data.content.mapper.toDomain
 import com.example.jensenkotlinapp.domain.content.ContentItem
 import com.example.jensenkotlinapp.domain.content.ContentRepository
 
-class ContentRepositoryImpl(
+internal class ContentRepositoryImpl(
     private val remoteDataSource: ContentRemoteDataSource,
 ) : ContentRepository {
 

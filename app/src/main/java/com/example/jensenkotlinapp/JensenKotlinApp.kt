@@ -5,9 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.example.jensenkotlinapp.core.datastore.appPreferencesDataStore
 import com.example.jensenkotlinapp.data.auth.FakeAuthRepository
-import com.example.jensenkotlinapp.data.content.ContentRepositoryImpl
-import com.example.jensenkotlinapp.data.content.FakeContentMode
-import com.example.jensenkotlinapp.data.content.FakeContentRemoteDataSource
+import com.example.jensenkotlinapp.data.content.ContentDataSourceFactory
 import com.example.jensenkotlinapp.data.session.SessionRepositoryImpl
 import com.example.jensenkotlinapp.domain.auth.LoginUseCase
 import com.example.jensenkotlinapp.domain.content.ContentRepository
@@ -33,8 +31,7 @@ class JensenKotlinApp : Application() {
         val authRepository = FakeAuthRepository()
         val loginUseCase = LoginUseCase(authRepository)
 
-        val contentRemoteDataSource = FakeContentRemoteDataSource(mode = FakeContentMode.Success)
-        val contentRepository: ContentRepository = ContentRepositoryImpl(contentRemoteDataSource)
+        val contentRepository: ContentRepository = ContentDataSourceFactory.createFakeRepository()
         val getContentListUseCase = GetContentListUseCase(contentRepository)
         val getContentDetailUseCase = GetContentDetailUseCase(contentRepository)
     }

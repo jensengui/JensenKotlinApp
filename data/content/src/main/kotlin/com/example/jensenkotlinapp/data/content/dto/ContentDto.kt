@@ -1,6 +1,9 @@
 package com.example.jensenkotlinapp.data.content.dto
 
-data class ContentDto(
+import kotlinx.serialization.Serializable
+
+@Serializable
+internal data class ContentDto(
     val id: String,
     val title: String,
     val summary: String,

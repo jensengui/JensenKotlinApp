@@ -4,7 +4,7 @@ import com.example.jensenkotlinapp.core.network.NetworkError
 import com.example.jensenkotlinapp.core.network.NetworkResult
 import com.example.jensenkotlinapp.data.content.dto.ContentDto
 
-class FakeContentRemoteDataSource(
+internal class FakeContentRemoteDataSource(
     private val mode: FakeContentMode = FakeContentMode.Success,
 ) : ContentRemoteDataSource {
 
