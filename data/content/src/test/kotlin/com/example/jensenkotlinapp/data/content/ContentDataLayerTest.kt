@@ -2,14 +2,17 @@ package com.example.jensenkotlinapp.data.content
 
 import com.example.jensenkotlinapp.core.common.AppError
 import com.example.jensenkotlinapp.core.common.AppResult
+import com.example.jensenkotlinapp.core.database.entity.ContentEntity
 import com.example.jensenkotlinapp.core.network.NetworkError
 import com.example.jensenkotlinapp.core.network.NetworkResult
 import com.example.jensenkotlinapp.data.content.dto.ContentDto
 import com.example.jensenkotlinapp.data.content.mapper.toAppError
 import com.example.jensenkotlinapp.data.content.mapper.toDomain
+import com.example.jensenkotlinapp.data.content.mapper.toEntity
 import com.example.jensenkotlinapp.domain.content.ContentItem
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -146,10 +149,12 @@ class FakeContentRemoteDataSourceTest {
 
 class ContentRepositoryImplTest {
 
+    private val emptyCache = FakeContentLocalDataSource()
+
     @Test
-    fun `getContentList returns items`() = runTest {
+    fun `getContentList returns items from remote`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Success)
-        val repo = ContentRepositoryImpl(source)
+        val repo = ContentRepositoryImpl(source, emptyCache)
         val result = repo.getContentList()
         assertTrue(result is AppResult.Success)
         val items = (result as AppResult.Success).data
@@ -158,9 +163,9 @@ class ContentRepositoryImplTest {
     }
 
     @Test
-    fun `getContentList returns empty list`() = runTest {
+    fun `getContentList returns empty list from remote`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Empty)
-        val repo = ContentRepositoryImpl(source)
+        val repo = ContentRepositoryImpl(source, emptyCache)
         val result = repo.getContentList()
         assertTrue(result is AppResult.Success)
         val items = (result as AppResult.Success).data
@@ -168,17 +173,17 @@ class ContentRepositoryImplTest {
     }
 
     @Test
-    fun `getContentList returns error`() = runTest {
+    fun `getContentList returns error when remote fails and cache empty`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Error)
-        val repo = ContentRepositoryImpl(source)
+        val repo = ContentRepositoryImpl(source, emptyCache)
         val result = repo.getContentList()
         assertTrue(result is AppResult.Error)
     }
 
     @Test
-    fun `getContentDetail returns item`() = runTest {
+    fun `getContentDetail returns item from remote`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Success)
-        val repo = ContentRepositoryImpl(source)
+        val repo = ContentRepositoryImpl(source, emptyCache)
         val result = repo.getContentDetail("1")
         assertTrue(result is AppResult.Success)
         val item = (result as AppResult.Success).data
@@ -186,9 +191,9 @@ class ContentRepositoryImplTest {
     }
 
     @Test
-    fun `getContentDetail returns error for missing id`() = runTest {
+    fun `getContentDetail returns error for missing id from remote`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Success)
-        val repo = ContentRepositoryImpl(source)
+        val repo = ContentRepositoryImpl(source, emptyCache)
         val result = repo.getContentDetail("non_existent")
         assertTrue(result is AppResult.Error)
         val error = (result as AppResult.Error).error
@@ -197,10 +202,99 @@ class ContentRepositoryImplTest {
     }
 
     @Test
-    fun `getContentDetail returns error on data source error`() = runTest {
+    fun `getContentDetail returns error on remote error and cache empty`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Error)
-        val repo = ContentRepositoryImpl(source)
+        val repo = ContentRepositoryImpl(source, emptyCache)
         val result = repo.getContentDetail("1")
         assertTrue(result is AppResult.Error)
+    }
+
+    // --- Cache strategy tests ---
+
+    @Test
+    fun `remote list success writes items to cache`() = runTest {
+        val cache = FakeContentLocalDataSource()
+        val source = FakeContentRemoteDataSource(FakeContentMode.Success)
+        val repo = ContentRepositoryImpl(source, cache)
+        repo.getContentList()
+        val cached = cache.getContentList()
+        assertTrue(cached.isNotEmpty())
+        assertEquals("Android 架构概览", cached[0].title)
+    }
+
+    @Test
+    fun `remote detail success writes item to cache`() = runTest {
+        val cache = FakeContentLocalDataSource()
+        val source = FakeContentRemoteDataSource(FakeContentMode.Success)
+        val repo = ContentRepositoryImpl(source, cache)
+        repo.getContentDetail("1")
+        val cached = cache.getContentById("1")
+        assertNotNull(cached)
+        assertEquals("Android 架构概览", cached?.title)
+    }
+
+    @Test
+    fun `remote list error falls back to cached items`() = runTest {
+        val cache = FakeContentLocalDataSource()
+        cache.replaceContents(
+            listOf(ContentEntity("1", "Cached Title", "S", "B", 100L)),
+        )
+        val source = FakeContentRemoteDataSource(FakeContentMode.Error)
+        val repo = ContentRepositoryImpl(source, cache)
+        val result = repo.getContentList()
+        assertTrue(result is AppResult.Success)
+        val items = (result as AppResult.Success).data
+        assertEquals("Cached Title", items[0].title)
+    }
+
+    @Test
+    fun `remote detail error falls back to cached item`() = runTest {
+        val cache = FakeContentLocalDataSource()
+        cache.upsertContent(ContentEntity("1", "Cached Title", "S", "B", 100L))
+        val source = FakeContentRemoteDataSource(FakeContentMode.Error)
+        val repo = ContentRepositoryImpl(source, cache)
+        val result = repo.getContentDetail("1")
+        assertTrue(result is AppResult.Success)
+        assertEquals("Cached Title", (result as AppResult.Success).data.title)
+    }
+
+    @Test
+    fun `remote list error with empty cache returns error`() = runTest {
+        val source = FakeContentRemoteDataSource(FakeContentMode.Error)
+        val repo = ContentRepositoryImpl(source, emptyCache)
+        val result = repo.getContentList()
+        assertTrue(result is AppResult.Error)
+    }
+
+    @Test
+    fun `remote detail error with empty cache returns error`() = runTest {
+        val source = FakeContentRemoteDataSource(FakeContentMode.Error)
+        val repo = ContentRepositoryImpl(source, emptyCache)
+        val result = repo.getContentDetail("1")
+        assertTrue(result is AppResult.Error)
+    }
+}
+
+class ContentEntityMapperTest {
+
+    @Test
+    fun `ContentDto toEntity maps all fields and sets updatedAt`() {
+        val dto = ContentDto("1", "Title", "Summary", "Body")
+        val entity = dto.toEntity(updatedAt = 1000L)
+        assertEquals("1", entity.id)
+        assertEquals("Title", entity.title)
+        assertEquals("Summary", entity.summary)
+        assertEquals("Body", entity.body)
+        assertEquals(1000L, entity.updatedAt)
+    }
+
+    @Test
+    fun `ContentEntity toDomain maps all fields`() {
+        val entity = ContentEntity("1", "Title", "Summary", "Body", updatedAt = 1000L)
+        val item = entity.toDomain()
+        assertEquals("1", item.id)
+        assertEquals("Title", item.title)
+        assertEquals("Summary", item.summary)
+        assertEquals("Body", item.body)
     }
 }

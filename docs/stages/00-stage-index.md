@@ -15,6 +15,7 @@
 | 05 | Local Storage & Session Persistence | 已完成 | 未提交 | core:datastore、domain:session、data:session、DataStore 持久化登录态、AppStartState 启动流程 |
 | 06 | Sample Content List/Detail Flow | 已完成 | 未提交 | domain:content、data:content、feature:content、Fake 数据流、参数化导航、Clean Architecture 全链路 Demo |
 | 07 | Retrofit Content RemoteDataSource | 已完成 | 未提交 | RetrofitContentRemoteDataSource、ContentApiService、MockWebServer 测试、ContentDataSourceFactory public factory |
+| 08 | Room Local Cache / Offline Cache | 已完成 | 未提交 | core:database、Room/ContentEntity/ContentDao、ContentLocalDataSource/RoomContentLocalDataSource、缓存策略（remote success→write cache, remote error→fallback cache） |
 
 ## 模块依赖关系演进
 
@@ -161,7 +162,25 @@ data:content    (Kotlin Library + serialization plugin)
 └── (test) junit
 ```
 
-## 每个阶段的关键限制
+```
+Stage 08
+
+core:database  (Android Library + KSP)  ← 新增模块
+├── room-runtime (api)
+├── room-ktx
+└── room-compiler (ksp)
+
+data:content  (Android Library + serialization)  ← 从 Kotlin Library 切换
+├── :domain:content
+├── :core:network
+├── :core:common
+├── :core:database                   ← 新增
+├── retrofit-core
+├── kotlinx-serialization-json
+├── (test) okhttp-mockwebserver
+├── (test) kotlinx-coroutines-test
+└── (test) junit
+```## 每个阶段的关键限制
 
 - **Stage 01**: 纯基础设施，不包含业务逻辑。
 - **Stage 01.5**: 日志门面采用接口+实现分离，debug/release 不同策略。
@@ -171,6 +190,7 @@ data:content    (Kotlin Library + serialization plugin)
 - **Stage 05**: DataStore 持久化、删除旧的 app 内存 SessionManager、不保存 userId/displayName/token、feature 不感知 session。
 - **Stage 06**: 完整展示 Clean Architecture 数据流、domain/data/feature 三层模块、DTO→Domain→UiState 映射、Fake 数据源、参数化导航、feature 模块零耦合。
 - **Stage 07**: RetrofitContentRemoteDataSource 内部增强、ContentApiService、MockWebServer 测试、ContentDataSourceFactory public factory、DTO internal 化、不新增 UI 页面、不切换默认数据源。
+- **Stage 08**: Room 本地缓存、core:database 作为统一数据库模块、remote success→write cache、remote error→fallback cache、data:content 从纯 Kotlin 切换为 Android Library、KSP 2.2.10-2.0.2、Room 2.8.1、feature/domain 不知道 Room 存在、不新增 UI、不引入 Hilt/Paging/WorkManager。
 
 ## 后续阶段规划（待定）
 
