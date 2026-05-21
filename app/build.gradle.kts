@@ -8,6 +8,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileSdk {
@@ -24,6 +25,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "CONTENT_REMOTE_MODE", "\"fake\"")
+        buildConfigField("String", "CONTENT_BASE_URL", "\"https://example.invalid/\"")
     }
 
     buildTypes {
@@ -47,6 +51,9 @@ dependencies {
     implementation(project(":core:logging"))
     implementation(project(":core:datastore"))
     implementation(project(":core:database"))
+    implementation(project(":core:network"))
+    implementation(libs.okhttp.core)
+    implementation(libs.retrofit.core)
     implementation(project(":domain:session"))
     implementation(project(":data:session"))
     implementation(project(":domain:content"))
