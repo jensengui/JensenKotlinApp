@@ -16,6 +16,7 @@
 | 06 | Sample Content List/Detail Flow | 已完成 | 未提交 | domain:content、data:content、feature:content、Fake 数据流、参数化导航、Clean Architecture 全链路 Demo |
 | 07 | Retrofit Content RemoteDataSource | 已完成 | 未提交 | RetrofitContentRemoteDataSource、ContentApiService、MockWebServer 测试、ContentDataSourceFactory public factory |
 | 08 | Room Local Cache / Offline Cache | 已完成 | 未提交 | core:database、Room/ContentEntity/ContentDao、ContentLocalDataSource/RoomContentLocalDataSource、缓存策略（remote success→write cache, remote error→fallback cache） |
+| 09 | Environment Config / Data Source Switching | 已完成 | 未提交 | ContentRemoteMode、AppConfig、AppConfigProvider、BuildConfig 字段控制 Fake↔Retrofit 切换、OkHttp/Retrofit 懒初始化 |
 
 ## 模块依赖关系演进
 
@@ -194,6 +195,6 @@ data:content  (Android Library + serialization)  ← 从 Kotlin Library 切换
 
 ## 后续阶段规划（待定）
 
-- Stage 08: 统一错误页面
-- Stage 09: Hilt 依赖注入迁移
-- Stage 10: 复杂导航参数（Safe Args 等价方案）
+- Stage 10: 统一错误页面
+- Stage 11: Hilt 依赖注入迁移
+- Stage 12: 复杂导航参数（Safe Args 等价方案）
