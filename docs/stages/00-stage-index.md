@@ -14,6 +14,7 @@
 | 04 | Network Layer & Repository 标准化 | 已完成 | f76b390/8c92ae4 | core:network（Retrofit+OkHttp+Kotlinx Serialization）、NetworkResult、SafeApiCall、SensitiveHeaderInterceptor、29 tests |
 | 05 | Local Storage & Session Persistence | 已完成 | 未提交 | core:datastore、domain:session、data:session、DataStore 持久化登录态、AppStartState 启动流程 |
 | 06 | Sample Content List/Detail Flow | 已完成 | 未提交 | domain:content、data:content、feature:content、Fake 数据流、参数化导航、Clean Architecture 全链路 Demo |
+| 07 | Retrofit Content RemoteDataSource | 已完成 | 未提交 | RetrofitContentRemoteDataSource、ContentApiService、MockWebServer 测试、ContentDataSourceFactory public factory |
 
 ## 模块依赖关系演进
 
@@ -145,6 +146,21 @@ feature:content (Android Library + Compose)
 └── (test) junit
 ```
 
+```
+Stage 07 (data:content 内部增强，无新增模块)
+
+data:content    (Kotlin Library + serialization plugin)
+├── :domain:content
+├── :core:network
+├── :core:common
+├── kotlinx-coroutines-core
+├── retrofit-core                      ← 新增
+├── kotlinx-serialization-json        ← 新增
+├── (test) okhttp-mockwebserver       ← 新增
+├── (test) kotlinx-coroutines-test
+└── (test) junit
+```
+
 ## 每个阶段的关键限制
 
 - **Stage 01**: 纯基础设施，不包含业务逻辑。
@@ -154,10 +170,10 @@ feature:content (Android Library + Compose)
 - **Stage 04**: 纯 Kotlin 模块，不依赖 core:logging、不引入 okhttp-logging、NetworkError 不暴露 Throwable、domain/feature 不依赖 core:network。
 - **Stage 05**: DataStore 持久化、删除旧的 app 内存 SessionManager、不保存 userId/displayName/token、feature 不感知 session。
 - **Stage 06**: 完整展示 Clean Architecture 数据流、domain/data/feature 三层模块、DTO→Domain→UiState 映射、Fake 数据源、参数化导航、feature 模块零耦合。
+- **Stage 07**: RetrofitContentRemoteDataSource 内部增强、ContentApiService、MockWebServer 测试、ContentDataSourceFactory public factory、DTO internal 化、不新增 UI 页面、不切换默认数据源。
 
 ## 后续阶段规划（待定）
 
-- Stage 06: 真实网络接入（Auth API 对接 core:network）
-- Stage 07: 统一错误页面
-- Stage 08: Hilt 依赖注入迁移
-- Stage 09: 复杂导航参数（Safe Args 等价方案）
+- Stage 08: 统一错误页面
+- Stage 09: Hilt 依赖注入迁移
+- Stage 10: 复杂导航参数（Safe Args 等价方案）

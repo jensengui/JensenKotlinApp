@@ -101,6 +101,86 @@ class AuthRepositoryImpl(
 | `SerializationError` | `AppError.Unknown(message)` |
 | `Unknown` | `AppError.Unknown(message)` |
 
+## 4a. Content 模块网络接入
+
+### 4a.1 数据源接口
+
+`data:content` 定义 `ContentRemoteDataSource`（`internal`）作为数据源抽象：
+
+```kotlin
+internal interface ContentRemoteDataSource {
+    suspend fun getContentList(): NetworkResult<List<ContentDto>>
+    suspend fun getContentDetail(id: String): NetworkResult<ContentDto>
+}
+```
+
+两种实现通过同一接口替换：
+
+| 实现 | 用途 | 范围 |
+|---|---|---|
+| `FakeContentRemoteDataSource` | 默认 Fake 数据源，用于 UI 调试 | `internal` in data:content |
+| `RetrofitContentRemoteDataSource` | Retrofit 真实网络数据源 | `internal` in data:content |
+
+### 4a.2 ContentApiService
+
+```kotlin
+internal interface ContentApiService {
+    @GET("contents")
+    suspend fun getContentList(): ContentListResponseDto
+
+    @GET("contents/{id}")
+    suspend fun getContentDetail(@Path("id") id: String): ContentDetailResponseDto
+}
+```
+
+- `internal` 可见性，不暴露给 domain/feature/app
+- Retrofit 注解封装在 data 模块内部
+
+### 4a.3 ContentDataSourceFactory
+
+`ContentDataSourceFactory` 是 data:content 对外部（app 模块）的唯一公开入口：
+
+```kotlin
+object ContentDataSourceFactory {
+    fun createFakeRepository(mode: FakeContentMode = FakeContentMode.Success): ContentRepository
+    fun createRetrofitRepository(retrofit: Retrofit): ContentRepository
+}
+```
+
+返回 `ContentRepository`（`:domain:content` 接口），外部模块不感知 internal 类型。
+
+### 4a.4 NetworkResult → AppResult 流转
+
+```
+RetrofitContentRemoteDataSource
+  → safeApiCall { apiService.getContentList() }
+  → NetworkResult.Success(ContentListResponseDto)
+  → .data.items → NetworkResult.Success(List<ContentDto>)
+
+ContentRepositoryImpl
+  → remoteDataSource.getContentList()  ← NetworkResult<List<ContentDto>>
+  → result.data.toDomain()            ← ContentDto → ContentItem
+  → AppResult.Success(List<ContentItem>) ← 返回 domain 模型
+```
+
+### 4a.5 测试
+
+RetrofitContentRemoteDataSource 使用 MockWebServer 进行集成测试：
+
+| 测试 | 验证点 |
+|---|---|
+| getContentList 200 + 合法 JSON | `NetworkResult.Success` |
+| getContentList 200 + 空 items | `NetworkResult.Success(emptyList)` |
+| getContentList 500 | `NetworkResult.Error(ServerError(500))` |
+| getContentList 非法 JSON | `NetworkResult.Error(SerializationError)` |
+| getContentDetail 200 + 合法 JSON | `NetworkResult.Success` |
+| getContentDetail 404 | `NetworkResult.Error(NotFound)` |
+| getContentDetail 非法 JSON | `NetworkResult.Error(SerializationError)` |
+| RepositoryImpl + Retrofit 200 | `AppResult.Success` |
+| RepositoryImpl + Retrofit 404 | `AppResult.Error(Server(404))` |
+
+MockWebServer 仅在 `testImplementation` 依赖，不影响生产代码。
+
 ## 4. Data 层 Repository 标准
 
 ### 4.1 模块结构
