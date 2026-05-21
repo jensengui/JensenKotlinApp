@@ -7,7 +7,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
-fun HomeRoute(onLogout: () -> Unit) {
+fun HomeRoute(
+    onLogout: () -> Unit,
+    onOpenContent: () -> Unit,
+) {
     val viewModel: HomeViewModel = viewModel()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -15,6 +18,7 @@ fun HomeRoute(onLogout: () -> Unit) {
         viewModel.effect.collect { effect ->
             when (effect) {
                 HomeUiEffect.Logout -> onLogout()
+                HomeUiEffect.OpenContent -> onOpenContent()
             }
         }
     }

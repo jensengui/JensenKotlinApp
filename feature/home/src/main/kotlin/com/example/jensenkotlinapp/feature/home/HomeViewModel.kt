@@ -22,6 +22,7 @@ class HomeViewModel : ViewModel() {
     fun onAction(action: HomeUiAction) {
         when (action) {
             is HomeUiAction.LogoutClicked -> logout()
+            is HomeUiAction.OpenContentClicked -> openContent()
         }
     }
 
@@ -29,6 +30,13 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             AppLog.i("User requested logout")
             _effect.send(HomeUiEffect.Logout)
+        }
+    }
+
+    private fun openContent() {
+        viewModelScope.launch {
+            AppLog.i("User requested open content list")
+            _effect.send(HomeUiEffect.OpenContent)
         }
     }
 }

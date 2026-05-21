@@ -42,7 +42,16 @@ fun HomeScreen(
             style = MaterialTheme.typography.bodyLarge,
         )
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = { onAction(HomeUiAction.OpenContentClicked) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("查看示例内容")
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
 
         Button(
             onClick = { onAction(HomeUiAction.LogoutClicked) },
