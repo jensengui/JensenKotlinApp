@@ -10,12 +10,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.jensenkotlinapp.JensenKotlinApp.AppContainer
 import com.example.jensenkotlinapp.core.logging.AppLog
 import com.example.jensenkotlinapp.core.navigation.AppRoute
+import com.example.jensenkotlinapp.feature.content.detail.ContentDetailRoute
+import com.example.jensenkotlinapp.feature.content.list.ContentListRoute
 import com.example.jensenkotlinapp.feature.home.HomeRoute
 import com.example.jensenkotlinapp.feature.login.LoginRoute
 import kotlinx.coroutines.flow.map
@@ -43,15 +47,15 @@ fun AppNavHost(appContainer: AppContainer) {
 
         is AppStartState.LoggedIn -> {
             AppNavHostContent(
-                startDestination = AppRoute.Home.route,
                 appContainer = appContainer,
+                startDestination = AppRoute.Home.route,
             )
         }
 
         is AppStartState.LoggedOut -> {
             AppNavHostContent(
-                startDestination = AppRoute.Login.route,
                 appContainer = appContainer,
+                startDestination = AppRoute.Login.route,
             )
         }
     }
@@ -59,11 +63,13 @@ fun AppNavHost(appContainer: AppContainer) {
 
 @Composable
 private fun AppNavHostContent(
-    startDestination: String,
     appContainer: AppContainer,
+    startDestination: String,
 ) {
     val navController = rememberNavController()
     val scope = rememberCoroutineScope()
+
+    val startDestination = AppRoute.Login.route
 
     NavHost(
         navController = navController,
@@ -87,8 +93,39 @@ private fun AppNavHostContent(
                     scope.launch {
                         appContainer.clearSessionUseCase()
                         AppLog.i("User logged out — session cleared, navigating to Login")
+                        navController.navigate(AppRoute.Login.route) {
+                            popUpTo(0) { inclusive = true }
+                        }
                     }
                 },
+                onOpenContent = {
+                    navController.navigate(AppRoute.ContentList.route)
+                },
+            )
+        }
+
+        composable(AppRoute.ContentList.route) {
+            ContentListRoute(
+                getContentListUseCase = appContainer.getContentListUseCase,
+                onContentClicked = { contentId ->
+                    navController.navigate(AppRoute.ContentDetail.createRoute(contentId))
+                },
+                onBack = { navController.popBackStack() },
+            )
+        }
+
+        composable(
+            route = AppRoute.ContentDetail.route,
+            arguments = listOf(
+                navArgument(AppRoute.ContentDetail.ARG_CONTENT_ID) { type = NavType.StringType },
+            ),
+        ) { backStackEntry ->
+            val contentId = backStackEntry.arguments
+                ?.getString(AppRoute.ContentDetail.ARG_CONTENT_ID).orEmpty()
+            ContentDetailRoute(
+                contentId = contentId,
+                getContentDetailUseCase = appContainer.getContentDetailUseCase,
+                onBack = { navController.popBackStack() },
             )
         }
     }

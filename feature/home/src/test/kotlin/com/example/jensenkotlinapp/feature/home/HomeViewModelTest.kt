@@ -54,4 +54,13 @@ class HomeViewModelTest {
         advanceUntilIdle()
         assertEquals(initialState, viewModel.uiState.value)
     }
+
+    @Test
+    fun `openContentClicked emits OpenContent effect`() = runTest {
+        val viewModel = HomeViewModel()
+        viewModel.onAction(HomeUiAction.OpenContentClicked)
+        advanceUntilIdle()
+        val effect = viewModel.effect.first()
+        assertTrue(effect is HomeUiEffect.OpenContent)
+    }
 }

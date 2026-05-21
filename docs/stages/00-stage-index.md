@@ -13,6 +13,7 @@
 | 03 | App Shell & Navigation — 应用壳与导航 | 已完成 | 13d1e89/8276c60 | core:navigation、feature:home、AppNavHost、SessionManager |
 | 04 | Network Layer & Repository 标准化 | 已完成 | f76b390/8c92ae4 | core:network（Retrofit+OkHttp+Kotlinx Serialization）、NetworkResult、SafeApiCall、SensitiveHeaderInterceptor、29 tests |
 | 05 | Local Storage & Session Persistence | 已完成 | 未提交 | core:datastore、domain:session、data:session、DataStore 持久化登录态、AppStartState 启动流程 |
+| 06 | Sample Content List/Detail Flow | 已完成 | 未提交 | domain:content、data:content、feature:content、Fake 数据流、参数化导航、Clean Architecture 全链路 Demo |
 
 ## 模块依赖关系演进
 
@@ -95,6 +96,55 @@ core:datastore  (Android Library, 不含业务 key)
 └── androidx-datastore-preferences
 ```
 
+```
+Stage 06
+┌──────────────┐
+│    :app      │
+│├── :feature:login
+│├── :feature:home
+│├── :feature:content      ← 新增 feature 模块
+│├── :data:auth
+│├── :data:session
+│├── :data:content          ← 新增 data 模块
+│├── :domain:auth
+│├── :domain:session
+│├── :domain:content        ← 新增 domain 模块
+│├── :core:navigation
+│├── :core:designsystem
+│├── :core:common
+│├── :core:model
+│├── :core:logging
+│├── :core:network
+│├── :core:datastore
+│└── :build-logic
+└──────────────────────
+
+Stage 06 新增模块依赖关系:
+
+domain:content  (Kotlin Library, 纯 Kotlin)
+├── :core:common
+├── kotlinx-coroutines-core
+├── (test) kotlinx-coroutines-test
+└── (test) junit
+
+data:content    (Kotlin Library, 纯 Kotlin)
+├── :domain:content
+├── :core:network
+├── :core:common
+├── kotlinx-coroutines-core
+├── (test) kotlinx-coroutines-test
+└── (test) junit
+
+feature:content (Android Library + Compose)
+├── :domain:content
+├── :core:common
+├── :core:designsystem
+├── :core:logging
+├── material3/compose
+├── (test) kotlinx-coroutines-test
+└── (test) junit
+```
+
 ## 每个阶段的关键限制
 
 - **Stage 01**: 纯基础设施，不包含业务逻辑。
@@ -103,6 +153,7 @@ core:datastore  (Android Library, 不含业务 key)
 - **Stage 03**: 验证模块间导航隔离，feature 模块不依赖其他 feature。
 - **Stage 04**: 纯 Kotlin 模块，不依赖 core:logging、不引入 okhttp-logging、NetworkError 不暴露 Throwable、domain/feature 不依赖 core:network。
 - **Stage 05**: DataStore 持久化、删除旧的 app 内存 SessionManager、不保存 userId/displayName/token、feature 不感知 session。
+- **Stage 06**: 完整展示 Clean Architecture 数据流、domain/data/feature 三层模块、DTO→Domain→UiState 映射、Fake 数据源、参数化导航、feature 模块零耦合。
 
 ## 后续阶段规划（待定）
 
