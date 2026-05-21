@@ -7,6 +7,7 @@ import com.example.jensenkotlinapp.core.network.NetworkResult
 import com.example.jensenkotlinapp.core.network.RetrofitFactory
 import com.example.jensenkotlinapp.data.content.remote.ContentApiService
 import com.example.jensenkotlinapp.data.content.remote.RetrofitContentRemoteDataSource
+import com.example.jensenkotlinapp.data.content.FakeContentLocalDataSource
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -162,7 +163,7 @@ class RetrofitContentRepositoryIntegrationTest {
         )
         val apiService = retrofit.create(ContentApiService::class.java)
         val remoteDataSource = RetrofitContentRemoteDataSource(apiService)
-        return ContentRepositoryImpl(remoteDataSource)
+        return ContentRepositoryImpl(remoteDataSource, FakeContentLocalDataSource())
     }
 
     @Test

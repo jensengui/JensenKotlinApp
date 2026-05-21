@@ -46,6 +46,7 @@ dependencies {
     implementation(project(":core:navigation"))
     implementation(project(":core:logging"))
     implementation(project(":core:datastore"))
+    implementation(project(":core:database"))
     implementation(project(":domain:session"))
     implementation(project(":data:session"))
     implementation(project(":domain:content"))
