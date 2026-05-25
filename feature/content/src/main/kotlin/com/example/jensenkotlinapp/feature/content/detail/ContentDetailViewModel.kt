@@ -1,19 +1,28 @@
 package com.example.jensenkotlinapp.feature.content.detail
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.jensenkotlinapp.core.common.AppResult
 import com.example.jensenkotlinapp.core.logging.AppLog
+import com.example.jensenkotlinapp.core.navigation.AppRoute
 import com.example.jensenkotlinapp.domain.content.GetContentDetailUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class ContentDetailViewModel(
-    private val contentId: String,
+@HiltViewModel
+class ContentDetailViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val getContentDetailUseCase: GetContentDetailUseCase,
 ) : ViewModel() {
+
+    private val contentId = savedStateHandle.get<String>(
+        AppRoute.ContentDetail.ARG_CONTENT_ID,
+    ).orEmpty()
 
     private val _uiState = MutableStateFlow<ContentDetailUiState>(ContentDetailUiState.Loading)
     val uiState: StateFlow<ContentDetailUiState> = _uiState.asStateFlow()

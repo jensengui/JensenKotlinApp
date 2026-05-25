@@ -1,0 +1,100 @@
+package com.example.jensenkotlinapp.navigation
+
+import com.example.jensenkotlinapp.domain.session.ClearSessionUseCase
+import com.example.jensenkotlinapp.domain.session.MarkLoggedInUseCase
+import com.example.jensenkotlinapp.domain.session.ObserveSessionUseCase
+import com.example.jensenkotlinapp.domain.session.SessionRepository
+import com.example.jensenkotlinapp.domain.session.SessionState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AppNavViewModelTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+    private lateinit var sessionRepository: InMemorySessionRepository
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(testDispatcher)
+        sessionRepository = InMemorySessionRepository()
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun `initial startState is Loading`() = runTest {
+        val viewModel = createViewModel()
+        assertTrue(viewModel.startState.value is AppStartState.Loading)
+    }
+
+    @Test
+    fun `onLoginSuccess calls markLoggedIn`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.onLoginSuccess()
+        advanceUntilIdle()
+        assertTrue(sessionRepository.isLoggedIn)
+    }
+
+    @Test
+    fun `onLogout calls clearSession`() = runTest {
+        sessionRepository.setLoggedIn(true)
+        val viewModel = createViewModel()
+        viewModel.onLogout()
+        advanceUntilIdle()
+        assertTrue(!sessionRepository.isLoggedIn)
+    }
+
+    @Test
+    fun `onLoginSuccess then onLogout resets to logged out`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.onLoginSuccess()
+        advanceUntilIdle()
+        assertTrue(sessionRepository.isLoggedIn)
+
+        viewModel.onLogout()
+        advanceUntilIdle()
+        assertTrue(!sessionRepository.isLoggedIn)
+    }
+
+    private fun createViewModel(): AppNavViewModel {
+        return AppNavViewModel(
+            observeSessionUseCase = ObserveSessionUseCase(sessionRepository),
+            markLoggedInUseCase = MarkLoggedInUseCase(sessionRepository),
+            clearSessionUseCase = ClearSessionUseCase(sessionRepository),
+        )
+    }
+
+    private class InMemorySessionRepository : SessionRepository {
+        private val _session = MutableStateFlow(SessionState(isLoggedIn = false))
+        val isLoggedIn: Boolean get() = _session.value.isLoggedIn
+
+        fun setLoggedIn(value: Boolean) {
+            _session.value = SessionState(isLoggedIn = value)
+        }
+
+        override fun observeSession(): Flow<SessionState> = _session
+
+        override suspend fun markLoggedIn() {
+            _session.value = SessionState(isLoggedIn = true)
+        }
+
+        override suspend fun clearSession() {
+            _session.value = SessionState(isLoggedIn = false)
+        }
+    }
+}

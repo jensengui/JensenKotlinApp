@@ -7,18 +7,18 @@ import androidx.activity.enableEdgeToEdge
 import com.example.jensenkotlinapp.core.designsystem.JensenKotlinAppTheme
 import com.example.jensenkotlinapp.core.logging.AppLog
 import com.example.jensenkotlinapp.navigation.AppNavHost
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         AppLog.i("MainActivity created")
 
-        val app = application as JensenKotlinApp
-
         setContent {
             JensenKotlinAppTheme {
-                AppNavHost(appContainer = app.container)
+                AppNavHost()
             }
         }
     }

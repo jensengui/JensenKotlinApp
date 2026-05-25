@@ -1,6 +1,8 @@
 plugins {
     id("jensen.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    alias(libs.plugins.hilt)
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -33,6 +35,12 @@ android {
         buildConfigField("String", "CONTENT_BASE_URL", "\"${contentBaseUrl.get()}\"")
     }
 
+    testOptions {
+        unitTests {
+            isReturnDefaultValues = true
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
@@ -57,6 +65,9 @@ dependencies {
     implementation(project(":core:network"))
     implementation(libs.okhttp.core)
     implementation(libs.retrofit.core)
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
+    implementation(libs.hilt.navigation.compose)
     implementation(project(":domain:session"))
     implementation(project(":data:session"))
     implementation(project(":domain:content"))
@@ -72,6 +83,7 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
