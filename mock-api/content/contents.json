@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "1",
+      "title": "Getting Started with Kotlin",
+      "summary": "A beginner-friendly introduction to Kotlin programming language covering variables, functions, and control flow.",
+      "body": "Kotlin is a modern, statically-typed programming language developed by JetBrains. It runs on the JVM and is fully interoperable with Java. This article covers the basics: declaring variables with val and var, writing functions, using when expressions, and working with nullable types."
+    },
+    {
+      "id": "2",
+      "title": "Jetpack Compose Basics",
+      "summary": "Learn the fundamentals of building Android UIs with Jetpack Compose, the modern declarative UI toolkit.",
+      "body": "Jetpack Compose is Android's modern toolkit for building native UI. It simplifies UI development by using a declarative approach. This guide covers composable functions, state management with remember and mutableStateOf, and common layout components like Column, Row, and Box."
+    },
+    {
+      "id": "3",
+      "title": "Kotlin Coroutines Guide",
+      "summary": "Understand structured concurrency in Kotlin with coroutines, flows, and suspension functions.",
+      "body": "Coroutines are Kotlin's way of handling asynchronous programming. They provide structured concurrency, which means you can write async code in a sequential style. This article explains launch, async, suspend functions, StateFlow, and how to use coroutines effectively in Android apps."
+    }
+  ]
+}

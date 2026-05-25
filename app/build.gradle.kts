@@ -26,8 +26,11 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "CONTENT_REMOTE_MODE", "\"fake\"")
-        buildConfigField("String", "CONTENT_BASE_URL", "\"https://example.invalid/\"")
+        val contentRemoteMode = providers.gradleProperty("CONTENT_REMOTE_MODE").orElse("fake")
+        val contentBaseUrl = providers.gradleProperty("CONTENT_BASE_URL").orElse("https://example.invalid/")
+
+        buildConfigField("String", "CONTENT_REMOTE_MODE", "\"${contentRemoteMode.get()}\"")
+        buildConfigField("String", "CONTENT_BASE_URL", "\"${contentBaseUrl.get()}\"")
     }
 
     buildTypes {
