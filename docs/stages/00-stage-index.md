@@ -17,6 +17,7 @@
 | 07 | Retrofit Content RemoteDataSource | 已完成 | 未提交 | RetrofitContentRemoteDataSource、ContentApiService、MockWebServer 测试、ContentDataSourceFactory public factory |
 | 08 | Room Local Cache / Offline Cache | 已完成 | 未提交 | core:database、Room/ContentEntity/ContentDao、ContentLocalDataSource/RoomContentLocalDataSource、缓存策略（remote success→write cache, remote error→fallback cache） |
 | 09 | Environment Config / Data Source Switching | 已完成 | 未提交 | ContentRemoteMode、AppConfig、AppConfigProvider、BuildConfig 字段控制 Fake↔Retrofit 切换、OkHttp/Retrofit 懒初始化 |
+| 10 | Mock API Contract / Local Mock Server | 已完成 | 未提交 | Mock API JSON、content_mock_server.py、Gradle property 覆盖、Debug cleartext 配置、docs/api/content-api.md |
 
 ## 模块依赖关系演进
 
@@ -192,9 +193,11 @@ data:content  (Android Library + serialization)  ← 从 Kotlin Library 切换
 - **Stage 06**: 完整展示 Clean Architecture 数据流、domain/data/feature 三层模块、DTO→Domain→UiState 映射、Fake 数据源、参数化导航、feature 模块零耦合。
 - **Stage 07**: RetrofitContentRemoteDataSource 内部增强、ContentApiService、MockWebServer 测试、ContentDataSourceFactory public factory、DTO internal 化、不新增 UI 页面、不切换默认数据源。
 - **Stage 08**: Room 本地缓存、core:database 作为统一数据库模块、remote success→write cache、remote error→fallback cache、data:content 从纯 Kotlin 切换为 Android Library、KSP 2.2.10-2.0.2、Room 2.8.1、feature/domain 不知道 Room 存在、不新增 UI、不引入 Hilt/Paging/WorkManager。
+- **Stage 09**: 应用层环境配置 + 数据源切换、ContentRemoteMode、AppConfig、AppConfigProvider、BuildConfig 字段控制 Fake↔Retrofit、OkHttp/Retrofit 懒初始化、不引入 Hilt/productFlavors/secrets。
+- **Stage 10**: Mock API 合约 + 本地 Mock Server、Mock JSON、content_mock_server.py、Gradle property 覆盖 BuildConfig、debug cleartext 配置、不新增 UI、不修改 feature/domain/data 业务逻辑。
 
 ## 后续阶段规划（待定）
 
-- Stage 10: 统一错误页面
-- Stage 11: Hilt 依赖注入迁移
-- Stage 12: 复杂导航参数（Safe Args 等价方案）
+- Stage 11: 统一错误页面
+- Stage 12: Hilt 依赖注入迁移
+- Stage 13: 复杂导航参数（Safe Args 等价方案）

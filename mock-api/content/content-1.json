@@ -1,0 +1,8 @@
+{
+  "item": {
+    "id": "1",
+    "title": "Getting Started with Kotlin",
+    "summary": "A beginner-friendly introduction to Kotlin programming language covering variables, functions, and control flow.",
+    "body": "Kotlin is a modern, statically-typed programming language developed by JetBrains. It runs on the JVM and is fully interoperable with Java. This article covers the basics: declaring variables with val and var, writing functions, using when expressions, and working with nullable types."
+  }
+}

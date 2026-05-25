@@ -1,0 +1,8 @@
+{
+  "item": {
+    "id": "2",
+    "title": "Jetpack Compose Basics",
+    "summary": "Learn the fundamentals of building Android UIs with Jetpack Compose, the modern declarative UI toolkit.",
+    "body": "Jetpack Compose is Android's modern toolkit for building native UI. It simplifies UI development by using a declarative approach. This guide covers composable functions, state management with remember and mutableStateOf, and common layout components like Column, Row, and Box."
+  }
+}

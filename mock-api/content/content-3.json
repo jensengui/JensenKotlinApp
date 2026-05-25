@@ -1,0 +1,8 @@
+{
+  "item": {
+    "id": "3",
+    "title": "Kotlin Coroutines Guide",
+    "summary": "Understand structured concurrency in Kotlin with coroutines, flows, and suspension functions.",
+    "body": "Coroutines are Kotlin's way of handling asynchronous programming. They provide structured concurrency, which means you can write async code in a sequential style. This article explains launch, async, suspend functions, StateFlow, and how to use coroutines effectively in Android apps."
+  }
+}
