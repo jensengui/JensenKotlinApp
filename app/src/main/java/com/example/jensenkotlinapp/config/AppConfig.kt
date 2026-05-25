@@ -1,6 +1,6 @@
 package com.example.jensenkotlinapp.config
 
-internal data class AppConfig(
+data class AppConfig(
     val contentRemoteMode: ContentRemoteMode,
     val contentBaseUrl: String,
 )

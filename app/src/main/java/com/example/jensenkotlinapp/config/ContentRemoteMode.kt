@@ -1,6 +1,6 @@
 package com.example.jensenkotlinapp.config
 
-internal enum class ContentRemoteMode {
+enum class ContentRemoteMode {
     Fake,
     Retrofit;
 

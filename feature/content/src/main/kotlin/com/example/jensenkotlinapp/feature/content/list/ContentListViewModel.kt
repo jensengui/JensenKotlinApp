@@ -6,6 +6,7 @@ import com.example.jensenkotlinapp.core.common.AppResult
 import com.example.jensenkotlinapp.core.logging.AppLog
 import com.example.jensenkotlinapp.domain.content.ContentItem
 import com.example.jensenkotlinapp.domain.content.GetContentListUseCase
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,8 +14,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class ContentListViewModel(
+@HiltViewModel
+class ContentListViewModel @Inject constructor(
     private val getContentListUseCase: GetContentListUseCase,
 ) : ViewModel() {
 

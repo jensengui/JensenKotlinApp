@@ -1,5 +1,6 @@
 package com.example.jensenkotlinapp.feature.content
 
+import androidx.lifecycle.SavedStateHandle
 import com.example.jensenkotlinapp.core.common.AppResult
 import com.example.jensenkotlinapp.domain.content.ContentItem
 import com.example.jensenkotlinapp.domain.content.ContentRepository
@@ -17,8 +18,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -159,15 +160,17 @@ class ContentDetailViewModelTest {
     fun `initial state is Loading`() {
         val repo = FakeContentRepository()
         val useCase = GetContentDetailUseCase(repo)
-        val viewModel = ContentDetailViewModel("1", useCase)
+        val handle = SavedStateHandle(mapOf("contentId" to "1"))
+        val viewModel = ContentDetailViewModel(handle, useCase)
         assertTrue(viewModel.uiState.value is ContentDetailUiState.Loading)
     }
 
     @Test
-    fun `loads detail successfully`() = runTest {
+    fun `loads detail successfully with SavedStateHandle`() = runTest {
         val repo = FakeContentRepository()
         val useCase = GetContentDetailUseCase(repo)
-        val viewModel = ContentDetailViewModel("1", useCase)
+        val handle = SavedStateHandle(mapOf("contentId" to "1"))
+        val viewModel = ContentDetailViewModel(handle, useCase)
         advanceUntilIdle()
         val state = viewModel.uiState.value
         assertTrue(state is ContentDetailUiState.Success)
@@ -179,16 +182,18 @@ class ContentDetailViewModelTest {
         val repo = FakeContentRepository()
         repo.shouldReturnError = true
         val useCase = GetContentDetailUseCase(repo)
-        val viewModel = ContentDetailViewModel("1", useCase)
+        val handle = SavedStateHandle(mapOf("contentId" to "1"))
+        val viewModel = ContentDetailViewModel(handle, useCase)
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value is ContentDetailUiState.Error)
     }
 
     @Test
-    fun `empty contentId shows Error state`() = runTest {
+    fun `empty contentId in SavedStateHandle shows Error state`() = runTest {
         val repo = FakeContentRepository()
         val useCase = GetContentDetailUseCase(repo)
-        val viewModel = ContentDetailViewModel("", useCase)
+        val handle = SavedStateHandle()
+        val viewModel = ContentDetailViewModel(handle, useCase)
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value is ContentDetailUiState.Error)
     }
@@ -198,7 +203,8 @@ class ContentDetailViewModelTest {
         val repo = FakeContentRepository()
         repo.shouldReturnError = true
         val useCase = GetContentDetailUseCase(repo)
-        val viewModel = ContentDetailViewModel("1", useCase)
+        val handle = SavedStateHandle(mapOf("contentId" to "1"))
+        val viewModel = ContentDetailViewModel(handle, useCase)
         advanceUntilIdle()
         assertTrue(viewModel.uiState.value is ContentDetailUiState.Error)
 
