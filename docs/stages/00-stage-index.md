@@ -19,6 +19,7 @@
 | 09 | Environment Config / Data Source Switching | 已完成 | 未提交 | ContentRemoteMode、AppConfig、AppConfigProvider、BuildConfig 字段控制 Fake↔Retrofit 切换、OkHttp/Retrofit 懒初始化 |
 | 10 | Mock API Contract / Local Mock Server | 已完成 | 24061b9 | Mock API JSON、content_mock_server.py、Gradle property 覆盖、Debug cleartext 配置、docs/api/content-api.md |
 | 11 | Hilt Dependency Injection | 已完成 | 未提交 | Hilt 2.59.2 + KSP、5 个 app/di Module、@HiltViewModel ViewModel 迁移、AppNavViewModel、AppContainer 删除、SavedStateHandle 参数注入 |
+| 12 | Design System / UI State Polish | 已完成 | 未提交 | 9 个基础组件、2 个设计令牌、feature 页面统一使用 DesignSystem 组件、核心依赖 ui-tooling-preview |
 
 ## 模块依赖关系演进
 
@@ -197,9 +198,10 @@ data:content  (Android Library + serialization)  ← 从 Kotlin Library 切换
 - **Stage 09**: 应用层环境配置 + 数据源切换、ContentRemoteMode、AppConfig、AppConfigProvider、BuildConfig 字段控制 Fake↔Retrofit、OkHttp/Retrofit 懒初始化、不引入 Hilt/productFlavors/secrets。
 - **Stage 10**: Mock API 合约 + 本地 Mock Server、Mock JSON、content_mock_server.py、Gradle property 覆盖 BuildConfig、debug cleartext 配置、不新增 UI、不修改 feature/domain/data 业务逻辑。
 - **Stage 11**: Hilt 2.59.2 + KSP、app/di 全部 @Module、feature @HiltViewModel 不参与依赖组装、domain/data/core 零 Hilt 渗透、AppContainer 完全删除、AppNavViewModel 分离 session 状态观察与导航控制、不修改业务逻辑/Room Schema/session/login。
+- **Stage 12**: 扩展 core:designsystem、9 个基础组件（Scaffold/TopAppBar/Loading/Error/Empty/PrimaryButton/OutlinedButton/Card/TextField）、2 个设计令牌（Dimens/Shapes）、feature 页面统一使用 DesignSystem 组件、不引入 material-icons-extended、不修改 ViewModel/Route/Contract/Hilt Module。
 
 ## 后续阶段规划（待定）
 
-- Stage 12: 统一错误页面
-- Stage 13: 复杂导航参数（Safe Args 等价方案）
-- Stage 14: Hilt 测试替换 + 真实 Auth/Token 接入
+- Stage 13: 统一错误页面
+- Stage 14: 复杂导航参数（Safe Args 等价方案）
+- Stage 15: Hilt 测试替换 + 真实 Auth/Token 接入
