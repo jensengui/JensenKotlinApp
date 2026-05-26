@@ -23,4 +23,12 @@ interface ContentDao {
 
     @Query("DELETE FROM contents")
     suspend fun clearContents()
+
+    @Query("""
+        SELECT * FROM contents
+        WHERE (:keyword = '' OR title LIKE '%' || :keyword || '%' OR summary LIKE '%' || :keyword || '%' OR body LIKE '%' || :keyword || '%')
+        ORDER BY updatedAt DESC
+        LIMIT :limit OFFSET :offset
+    """)
+    suspend fun getContentListPaged(keyword: String, limit: Int, offset: Int): List<ContentEntity>
 }

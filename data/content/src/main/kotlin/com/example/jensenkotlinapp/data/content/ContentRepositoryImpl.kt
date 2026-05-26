@@ -7,6 +7,8 @@ import com.example.jensenkotlinapp.data.content.mapper.toAppError
 import com.example.jensenkotlinapp.data.content.mapper.toDomain
 import com.example.jensenkotlinapp.data.content.mapper.toEntity
 import com.example.jensenkotlinapp.domain.content.ContentItem
+import com.example.jensenkotlinapp.domain.content.ContentPage
+import com.example.jensenkotlinapp.domain.content.ContentQuery
 import com.example.jensenkotlinapp.domain.content.ContentRepository
 
 internal class ContentRepositoryImpl(
@@ -15,17 +17,41 @@ internal class ContentRepositoryImpl(
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : ContentRepository {
 
-    override suspend fun getContentList(): AppResult<List<ContentItem>> {
-        return when (val remoteResult = remoteDataSource.getContentList()) {
+    override suspend fun getContentList(query: ContentQuery): AppResult<ContentPage> {
+        return when (val remoteResult = remoteDataSource.getContentList(query)) {
             is NetworkResult.Success -> {
-                val entities = remoteResult.data.map { it.toEntity(updatedAt = clock()) }
-                localDataSource.replaceContents(entities)
-                AppResult.Success(remoteResult.data.map { it.toDomain() })
+                val pageItems = remoteResult.data.take(query.pageSize)
+                val hasMore = remoteResult.data.size > query.pageSize
+                val entities = pageItems.map { it.toEntity(updatedAt = clock()) }
+                localDataSource.upsertContents(entities)
+                AppResult.Success(
+                    ContentPage(
+                        items = pageItems.map { it.toDomain() },
+                        page = query.page,
+                        pageSize = query.pageSize,
+                        hasMore = hasMore,
+                    ),
+                )
             }
             is NetworkResult.Error -> {
-                val cached = localDataSource.getContentList()
+                val keyword = query.keyword.trim()
+                val offset = (query.page - 1) * query.pageSize
+                val cached = localDataSource.getContentList(
+                    keyword = keyword,
+                    limit = query.pageSize + 1,
+                    offset = offset,
+                )
                 if (cached.isNotEmpty()) {
-                    AppResult.Success(cached.map { it.toDomain() })
+                    val hasMore = cached.size > query.pageSize
+                    val pageItems = cached.take(query.pageSize)
+                    AppResult.Success(
+                        ContentPage(
+                            items = pageItems.map { it.toDomain() },
+                            page = query.page,
+                            pageSize = query.pageSize,
+                            hasMore = hasMore,
+                        ),
+                    )
                 } else {
                     AppResult.Error(remoteResult.error.toAppError())
                 }

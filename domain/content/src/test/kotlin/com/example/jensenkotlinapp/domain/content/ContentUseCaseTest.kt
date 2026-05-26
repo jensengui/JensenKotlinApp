@@ -1,7 +1,6 @@
 package com.example.jensenkotlinapp.domain.content
 
 import com.example.jensenkotlinapp.core.common.AppResult
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -15,11 +14,18 @@ class FakeContentRepository : ContentRepository {
         ContentItem("2", "Title 2", "Summary 2", "Body 2"),
     )
 
-    override suspend fun getContentList(): AppResult<List<ContentItem>> {
+    override suspend fun getContentList(query: ContentQuery): AppResult<ContentPage> {
         return if (shouldReturnError) {
             AppResult.Error(com.example.jensenkotlinapp.core.common.AppError.Unknown("模拟错误"))
         } else {
-            AppResult.Success(sampleItems)
+            AppResult.Success(
+                ContentPage(
+                    items = sampleItems,
+                    page = query.page,
+                    pageSize = query.pageSize,
+                    hasMore = false,
+                ),
+            )
         }
     }
 
@@ -45,12 +51,12 @@ class GetContentListUseCaseTest {
     }
 
     @Test
-    fun `invoke returns items from repository`() = runTest {
+    fun `invoke returns page from repository`() = runTest {
         val result = useCase()
         assertTrue(result is AppResult.Success)
-        val items = (result as AppResult.Success).data
-        assertEquals(2, items.size)
-        assertEquals("Title 1", items[0].title)
+        val page = (result as AppResult.Success).data
+        assertEquals(2, page.items.size)
+        assertEquals("Title 1", page.items[0].title)
     }
 
     @Test
@@ -58,6 +64,15 @@ class GetContentListUseCaseTest {
         repository.shouldReturnError = true
         val result = useCase()
         assertTrue(result is AppResult.Error)
+    }
+
+    @Test
+    fun `invoke passes query to repository`() = runTest {
+        val result = useCase(ContentQuery(keyword = "Kotlin", page = 2, pageSize = 10))
+        assertTrue(result is AppResult.Success)
+        val page = (result as AppResult.Success).data
+        assertEquals(2, page.page)
+        assertEquals(10, page.pageSize)
     }
 }
 

@@ -10,8 +10,10 @@ import com.example.jensenkotlinapp.data.content.mapper.toAppError
 import com.example.jensenkotlinapp.data.content.mapper.toDomain
 import com.example.jensenkotlinapp.data.content.mapper.toEntity
 import com.example.jensenkotlinapp.domain.content.ContentItem
+import com.example.jensenkotlinapp.domain.content.ContentQuery
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -101,7 +103,7 @@ class FakeContentRemoteDataSourceTest {
     @Test
     fun `Success mode returns items`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Success)
-        val result = source.getContentList()
+        val result = source.getContentList(ContentQuery())
         assertTrue(result is NetworkResult.Success)
         val items = (result as NetworkResult.Success).data
         assertTrue(items.isNotEmpty())
@@ -110,7 +112,7 @@ class FakeContentRemoteDataSourceTest {
     @Test
     fun `Empty mode returns empty list`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Empty)
-        val result = source.getContentList()
+        val result = source.getContentList(ContentQuery())
         assertTrue(result is NetworkResult.Success)
         val items = (result as NetworkResult.Success).data
         assertTrue(items.isEmpty())
@@ -119,7 +121,7 @@ class FakeContentRemoteDataSourceTest {
     @Test
     fun `Error mode returns error`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Error)
-        val result = source.getContentList()
+        val result = source.getContentList(ContentQuery())
         assertTrue(result is NetworkResult.Error)
     }
 
@@ -145,6 +147,25 @@ class FakeContentRemoteDataSourceTest {
         val error = (result as NetworkResult.Error).error
         assertTrue(error is NetworkError.NotFound)
     }
+
+    @Test
+    fun `getContentList filters by keyword`() = runTest {
+        val source = FakeContentRemoteDataSource(FakeContentMode.Success)
+        val result = source.getContentList(ContentQuery(keyword = "协程"))
+        assertTrue(result is NetworkResult.Success)
+        val items = (result as NetworkResult.Success).data
+        assertTrue(items.isNotEmpty())
+        assertTrue(items.all { it.title.contains("协程") || it.summary.contains("协程") })
+    }
+
+    @Test
+    fun `getContentList paginates with pageSize plus one`() = runTest {
+        val source = FakeContentRemoteDataSource(FakeContentMode.Success)
+        val result = source.getContentList(ContentQuery(page = 1, pageSize = 5))
+        assertTrue(result is NetworkResult.Success)
+        val items = (result as NetworkResult.Success).data
+        assertTrue(items.size <= 6) // pageSize + 1 probe
+    }
 }
 
 class ContentRepositoryImplTest {
@@ -152,32 +173,44 @@ class ContentRepositoryImplTest {
     private val emptyCache = FakeContentLocalDataSource()
 
     @Test
-    fun `getContentList returns items from remote`() = runTest {
+    fun `getContentList returns page from remote`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Success)
         val repo = ContentRepositoryImpl(source, emptyCache)
-        val result = repo.getContentList()
+        val result = repo.getContentList(ContentQuery())
         assertTrue(result is AppResult.Success)
-        val items = (result as AppResult.Success).data
-        assertTrue(items.isNotEmpty())
-        assertEquals("Android 架构概览", items[0].title)
+        val page = (result as AppResult.Success).data
+        assertTrue(page.items.isNotEmpty())
+        assertEquals("Android 架构概览", page.items[0].title)
     }
 
     @Test
-    fun `getContentList returns empty list from remote`() = runTest {
+    fun `getContentList returns empty page from remote`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Empty)
         val repo = ContentRepositoryImpl(source, emptyCache)
-        val result = repo.getContentList()
+        val result = repo.getContentList(ContentQuery())
         assertTrue(result is AppResult.Success)
-        val items = (result as AppResult.Success).data
-        assertTrue(items.isEmpty())
+        val page = (result as AppResult.Success).data
+        assertTrue(page.items.isEmpty())
     }
 
     @Test
     fun `getContentList returns error when remote fails and cache empty`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Error)
         val repo = ContentRepositoryImpl(source, emptyCache)
-        val result = repo.getContentList()
+        val result = repo.getContentList(ContentQuery())
         assertTrue(result is AppResult.Error)
+    }
+
+    @Test
+    fun `getContentList reports hasMore correctly`() = runTest {
+        val source = FakeContentRemoteDataSource(FakeContentMode.Success)
+        val repo = ContentRepositoryImpl(source, emptyCache)
+        val result = repo.getContentList(ContentQuery(pageSize = 3))
+        assertTrue(result is AppResult.Success)
+        val page = (result as AppResult.Success).data
+        // Fake has 25 items, requesting 3 → get 4 (pageSize+1), so hasMore should be true
+        assertTrue(page.hasMore)
+        assertEquals(3, page.items.size)
     }
 
     @Test
@@ -212,14 +245,15 @@ class ContentRepositoryImplTest {
     // --- Cache strategy tests ---
 
     @Test
-    fun `remote list success writes items to cache`() = runTest {
+    fun `remote list success writes page items to cache`() = runTest {
         val cache = FakeContentLocalDataSource()
         val source = FakeContentRemoteDataSource(FakeContentMode.Success)
         val repo = ContentRepositoryImpl(source, cache)
-        repo.getContentList()
-        val cached = cache.getContentList()
+        repo.getContentList(ContentQuery(pageSize = 5))
+        val cached = cache.getContentList(keyword = "", limit = 100, offset = 0)
         assertTrue(cached.isNotEmpty())
-        assertEquals("Android 架构概览", cached[0].title)
+        // Only pageSize items written, never the probe
+        assertTrue(cached.size <= 5)
     }
 
     @Test
@@ -241,10 +275,10 @@ class ContentRepositoryImplTest {
         )
         val source = FakeContentRemoteDataSource(FakeContentMode.Error)
         val repo = ContentRepositoryImpl(source, cache)
-        val result = repo.getContentList()
+        val result = repo.getContentList(ContentQuery())
         assertTrue(result is AppResult.Success)
-        val items = (result as AppResult.Success).data
-        assertEquals("Cached Title", items[0].title)
+        val page = (result as AppResult.Success).data
+        assertEquals("Cached Title", page.items[0].title)
     }
 
     @Test
@@ -262,7 +296,7 @@ class ContentRepositoryImplTest {
     fun `remote list error with empty cache returns error`() = runTest {
         val source = FakeContentRemoteDataSource(FakeContentMode.Error)
         val repo = ContentRepositoryImpl(source, emptyCache)
-        val result = repo.getContentList()
+        val result = repo.getContentList(ContentQuery())
         assertTrue(result is AppResult.Error)
     }
 
@@ -272,6 +306,61 @@ class ContentRepositoryImplTest {
         val repo = ContentRepositoryImpl(source, emptyCache)
         val result = repo.getContentDetail("1")
         assertTrue(result is AppResult.Error)
+    }
+
+    @Test
+    fun `cache fallback supports keyword filter`() = runTest {
+        val cache = FakeContentLocalDataSource()
+        cache.replaceContents(
+            listOf(
+                ContentEntity("1", "Android Guide", "Summary", "Body", 100L),
+                ContentEntity("2", "Kotlin Guide", "Summary", "Body", 200L),
+            ),
+        )
+        val source = FakeContentRemoteDataSource(FakeContentMode.Error)
+        val repo = ContentRepositoryImpl(source, cache)
+        val result = repo.getContentList(ContentQuery(keyword = "Kotlin"))
+        assertTrue(result is AppResult.Success)
+        val page = (result as AppResult.Success).data
+        assertEquals(1, page.items.size)
+        assertEquals("Kotlin Guide", page.items[0].title)
+    }
+
+    @Test
+    fun `cache fallback paginates correctly`() = runTest {
+        val cache = FakeContentLocalDataSource()
+        val entities = (1..10).map { i ->
+            ContentEntity("$i", "Title $i", "Summary $i", "Body $i", i * 100L)
+        }
+        cache.replaceContents(entities)
+        val source = FakeContentRemoteDataSource(FakeContentMode.Error)
+        val repo = ContentRepositoryImpl(source, cache)
+        val result = repo.getContentList(ContentQuery(page = 2, pageSize = 3))
+        assertTrue(result is AppResult.Success)
+        val page = (result as AppResult.Success).data
+        assertEquals(2, page.page)
+        assertEquals(3, page.items.size)
+    }
+
+    @Test
+    fun `getContentList returns correct page number`() = runTest {
+        val source = FakeContentRemoteDataSource(FakeContentMode.Success)
+        val repo = ContentRepositoryImpl(source, emptyCache)
+        val result = repo.getContentList(ContentQuery(page = 3, pageSize = 5))
+        assertTrue(result is AppResult.Success)
+        val page = (result as AppResult.Success).data
+        assertEquals(3, page.page)
+        assertEquals(5, page.pageSize)
+    }
+
+    @Test
+    fun `empty keyword search returns all items`() = runTest {
+        val source = FakeContentRemoteDataSource(FakeContentMode.Success)
+        val repo = ContentRepositoryImpl(source, emptyCache)
+        val result = repo.getContentList(ContentQuery(keyword = "  "))
+        assertTrue(result is AppResult.Success)
+        val page = (result as AppResult.Success).data
+        assertTrue(page.items.isNotEmpty())
     }
 }
 

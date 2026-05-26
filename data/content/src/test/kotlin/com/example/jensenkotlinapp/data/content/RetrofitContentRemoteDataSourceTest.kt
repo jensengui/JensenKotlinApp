@@ -7,7 +7,7 @@ import com.example.jensenkotlinapp.core.network.NetworkResult
 import com.example.jensenkotlinapp.core.network.RetrofitFactory
 import com.example.jensenkotlinapp.data.content.remote.ContentApiService
 import com.example.jensenkotlinapp.data.content.remote.RetrofitContentRemoteDataSource
-import com.example.jensenkotlinapp.data.content.FakeContentLocalDataSource
+import com.example.jensenkotlinapp.domain.content.ContentQuery
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -52,7 +52,7 @@ class RetrofitContentRemoteDataSourceTest {
         mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
 
         val dataSource = createDataSource()
-        val result = dataSource.getContentList()
+        val result = dataSource.getContentList(ContentQuery())
 
         assertTrue(result is NetworkResult.Success)
         val items = (result as NetworkResult.Success).data
@@ -67,7 +67,7 @@ class RetrofitContentRemoteDataSourceTest {
         mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
 
         val dataSource = createDataSource()
-        val result = dataSource.getContentList()
+        val result = dataSource.getContentList(ContentQuery())
 
         assertTrue(result is NetworkResult.Success)
         val items = (result as NetworkResult.Success).data
@@ -79,7 +79,7 @@ class RetrofitContentRemoteDataSourceTest {
         mockWebServer.enqueue(MockResponse().setResponseCode(500))
 
         val dataSource = createDataSource()
-        val result = dataSource.getContentList()
+        val result = dataSource.getContentList(ContentQuery())
 
         assertTrue(result is NetworkResult.Error)
         val error = (result as NetworkResult.Error).error
@@ -92,7 +92,7 @@ class RetrofitContentRemoteDataSourceTest {
         mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("not json"))
 
         val dataSource = createDataSource()
-        val result = dataSource.getContentList()
+        val result = dataSource.getContentList(ContentQuery())
 
         assertTrue(result is NetworkResult.Error)
         val error = (result as NetworkResult.Error).error
@@ -178,12 +178,12 @@ class RetrofitContentRepositoryIntegrationTest {
         mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
 
         val repo = createRepository()
-        val result = repo.getContentList()
+        val result = repo.getContentList(ContentQuery())
 
         assertTrue(result is AppResult.Success)
-        val items = (result as AppResult.Success).data
-        assertEquals(1, items.size)
-        assertEquals("T", items[0].title)
+        val page = (result as AppResult.Success).data
+        assertEquals(1, page.items.size)
+        assertEquals("T", page.items[0].title)
     }
 
     @Test
