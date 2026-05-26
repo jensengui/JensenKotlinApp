@@ -1,8 +1,8 @@
 package com.example.jensenkotlinapp.domain.session
 
+import com.example.jensenkotlinapp.core.model.AuthToken
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -27,14 +27,14 @@ class ObserveSessionUseCaseTest {
 
     @Test
     fun `emits logged in after markLoggedIn`() = runTest {
-        repository.markLoggedIn()
+        repository.markLoggedIn(AuthToken("access", "refresh", 2000000000000L))
         val result = useCase().first()
         assertTrue(result.isLoggedIn)
     }
 
     @Test
     fun `emits logged out after clearSession`() = runTest {
-        repository.markLoggedIn()
+        repository.markLoggedIn(AuthToken("access", "refresh", 2000000000000L))
         repository.clearSession()
         val result = useCase().first()
         assertFalse(result.isLoggedIn)

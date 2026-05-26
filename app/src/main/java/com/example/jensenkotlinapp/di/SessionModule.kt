@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.example.jensenkotlinapp.core.datastore.appPreferencesDataStore
+import com.example.jensenkotlinapp.core.security.SecureTokenStorage
 import com.example.jensenkotlinapp.data.session.SessionRepositoryImpl
 import com.example.jensenkotlinapp.domain.session.ClearSessionUseCase
 import com.example.jensenkotlinapp.domain.session.MarkLoggedInUseCase
@@ -27,8 +28,9 @@ object SessionModule {
 
     @Provides
     @Singleton
-    fun provideSessionRepository(dataStore: DataStore<Preferences>): SessionRepository =
-        SessionRepositoryImpl(dataStore)
+    fun provideSessionRepository(
+        tokenStorage: SecureTokenStorage,
+    ): SessionRepository = SessionRepositoryImpl(tokenStorage)
 
     @Provides
     @Singleton

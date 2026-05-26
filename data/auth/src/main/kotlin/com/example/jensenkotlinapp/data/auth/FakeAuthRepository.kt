@@ -3,6 +3,7 @@ package com.example.jensenkotlinapp.data.auth
 import com.example.jensenkotlinapp.core.common.AppError
 import com.example.jensenkotlinapp.core.common.AppResult
 import com.example.jensenkotlinapp.core.logging.AppLog
+import com.example.jensenkotlinapp.core.model.AuthToken
 import com.example.jensenkotlinapp.domain.auth.AuthRepository
 import com.example.jensenkotlinapp.domain.auth.LoginResult
 import kotlinx.coroutines.delay
@@ -20,7 +21,9 @@ import kotlinx.coroutines.delay
  * This class must be replaced with a real remote implementation when the
  * backend API becomes available.
  */
-class FakeAuthRepository : AuthRepository {
+class FakeAuthRepository(
+    private val clock: () -> Long = { System.currentTimeMillis() },
+) : AuthRepository {
 
     override suspend fun login(
         phoneNumber: String,
@@ -36,6 +39,11 @@ class FakeAuthRepository : AuthRepository {
                 LoginResult(
                     userId = "user_001",
                     displayName = "测试用户",
+                    token = AuthToken(
+                        accessToken = "sample-access-token",
+                        refreshToken = "sample-refresh-token",
+                        expiresAtEpochMillis = clock() + TOKEN_DURATION_MS,
+                    ),
                 ),
             )
         } else {
@@ -48,5 +56,6 @@ class FakeAuthRepository : AuthRepository {
         private const val LOGIN_DELAY_MS = 1500L
         private const val VALID_PHONE = "13800138000"
         private const val VALID_PASSWORD = "123456"
+        private const val TOKEN_DURATION_MS = 60 * 60 * 1000L // 1 hour
     }
 }

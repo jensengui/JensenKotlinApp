@@ -63,6 +63,7 @@ dependencies {
     implementation(project(":core:datastore"))
     implementation(project(":core:database"))
     implementation(project(":core:network"))
+    implementation(project(":core:security"))
     implementation(libs.okhttp.core)
     implementation(libs.retrofit.core)
     implementation(libs.hilt.android)

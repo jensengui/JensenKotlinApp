@@ -31,6 +31,7 @@ android {
 
 dependencies {
     implementation(project(":domain:auth"))
+    implementation(project(":domain:session"))
     implementation(project(":core:designsystem"))
     implementation(project(":core:logging"))
     implementation(project(":core:common"))

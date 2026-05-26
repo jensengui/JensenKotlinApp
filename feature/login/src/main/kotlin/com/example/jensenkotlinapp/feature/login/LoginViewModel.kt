@@ -6,6 +6,7 @@ import com.example.jensenkotlinapp.core.common.AppError
 import com.example.jensenkotlinapp.core.common.AppResult
 import com.example.jensenkotlinapp.core.logging.AppLog
 import com.example.jensenkotlinapp.domain.auth.LoginUseCase
+import com.example.jensenkotlinapp.domain.session.MarkLoggedInUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -20,6 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val loginUseCase: LoginUseCase,
+    private val markLoggedInUseCase: MarkLoggedInUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(LoginUiState())
@@ -53,7 +55,8 @@ class LoginViewModel @Inject constructor(
 
             when (val result = loginUseCase(state.phoneNumber, state.password)) {
                 is AppResult.Success -> {
-                    AppLog.i("Login succeeded for user ${result.data.userId}")
+                    markLoggedInUseCase(result.data.token)
+                    AppLog.i("Login succeeded")
                     _effect.send(LoginUiEffect.LoginSuccess)
                 }
 

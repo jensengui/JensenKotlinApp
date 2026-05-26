@@ -26,6 +26,7 @@ dependencies {
     implementation(project(":domain:auth"))
     implementation(project(":core:common"))
     implementation(project(":core:logging"))
+    implementation(project(":core:model"))
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.kotlinx.coroutines.test)
