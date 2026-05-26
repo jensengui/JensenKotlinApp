@@ -20,6 +20,7 @@
 | 10 | Mock API Contract / Local Mock Server | 已完成 | 24061b9 | Mock API JSON、content_mock_server.py、Gradle property 覆盖、Debug cleartext 配置、docs/api/content-api.md |
 | 11 | Hilt Dependency Injection | 已完成 | 未提交 | Hilt 2.59.2 + KSP、5 个 app/di Module、@HiltViewModel ViewModel 迁移、AppNavViewModel、AppContainer 删除、SavedStateHandle 参数注入 |
 | 12 | Design System / UI State Polish | 已完成 | 未提交 | 9 个基础组件、2 个设计令牌、feature 页面统一使用 DesignSystem 组件、核心依赖 ui-tooling-preview |
+| 13 | Search / Refresh / Simple Pagination | 已完成 | 未提交 | ContentQuery/ContentPage、pageSize+1 探测、upsertContents 缓存、提交式搜索、显式刷新/加载更多按钮 |
 
 ## 模块依赖关系演进
 
@@ -199,9 +200,10 @@ data:content  (Android Library + serialization)  ← 从 Kotlin Library 切换
 - **Stage 10**: Mock API 合约 + 本地 Mock Server、Mock JSON、content_mock_server.py、Gradle property 覆盖 BuildConfig、debug cleartext 配置、不新增 UI、不修改 feature/domain/data 业务逻辑。
 - **Stage 11**: Hilt 2.59.2 + KSP、app/di 全部 @Module、feature @HiltViewModel 不参与依赖组装、domain/data/core 零 Hilt 渗透、AppContainer 完全删除、AppNavViewModel 分离 session 状态观察与导航控制、不修改业务逻辑/Room Schema/session/login。
 - **Stage 12**: 扩展 core:designsystem、9 个基础组件（Scaffold/TopAppBar/Loading/Error/Empty/PrimaryButton/OutlinedButton/Card/TextField）、2 个设计令牌（Dimens/Shapes）、feature 页面统一使用 DesignSystem 组件、不引入 material-icons-extended、不修改 ViewModel/Route/Contract/Hilt Module。
+- **Stage 13**: 搜索/刷新/简单分页、ContentQuery/ContentPage 领域模型、pageSize+1 探测策略（Fake/Retrofit/Room 三源统一）、upsertContents 缓存策略、提交式搜索（SearchKeywordChanged vs SearchSubmitted）、显式刷新/加载更多按钮、不引入 Paging3/新依赖、不修改 Room schema/Mock API/ContentDetail。
 
 ## 后续阶段规划（待定）
 
-- Stage 13: 统一错误页面
-- Stage 14: 复杂导航参数（Safe Args 等价方案）
-- Stage 15: Hilt 测试替换 + 真实 Auth/Token 接入
+- Stage 14: 统一错误页面
+- Stage 15: 复杂导航参数（Safe Args 等价方案）
+- Stage 16: Hilt 测试替换 + 真实 Auth/Token 接入

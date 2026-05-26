@@ -1,11 +1,16 @@
 package com.example.jensenkotlinapp.feature.content.list
 
-sealed interface ContentListUiState {
-    data object Loading : ContentListUiState
-    data class Success(val items: List<ContentListItemUiModel>) : ContentListUiState
-    data object Empty : ContentListUiState
-    data class Error(val message: String) : ContentListUiState
-}
+data class ContentListUiState(
+    val keyword: String = "",
+    val items: List<ContentListItemUiModel> = emptyList(),
+    val isInitialLoading: Boolean = true,
+    val isRefreshing: Boolean = false,
+    val isLoadingMore: Boolean = false,
+    val errorMessage: String? = null,
+    val pagingErrorMessage: String? = null,
+    val isEmpty: Boolean = false,
+    val hasMore: Boolean = false,
+)
 
 data class ContentListItemUiModel(
     val id: String,
@@ -14,8 +19,13 @@ data class ContentListItemUiModel(
 )
 
 sealed class ContentListUiAction {
+    data object LoadInitial : ContentListUiAction()
+    data object Refresh : ContentListUiAction()
+    data class SearchKeywordChanged(val keyword: String) : ContentListUiAction()
+    data object SearchSubmitted : ContentListUiAction()
+    data object LoadMore : ContentListUiAction()
     data class ItemClicked(val id: String) : ContentListUiAction()
-    object RetryClicked : ContentListUiAction()
+    data object RetryClicked : ContentListUiAction()
 }
 
 sealed class ContentListUiEffect {
