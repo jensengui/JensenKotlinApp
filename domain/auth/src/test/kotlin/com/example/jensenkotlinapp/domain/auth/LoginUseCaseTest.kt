@@ -2,10 +2,14 @@ package com.example.jensenkotlinapp.domain.auth
 
 import com.example.jensenkotlinapp.core.common.AppError
 import com.example.jensenkotlinapp.core.common.AppResult
+import com.example.jensenkotlinapp.core.model.AuthToken
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+
+private val sampleToken = AuthToken("sample-access", "sample-refresh", 2000000000000L)
 
 class LoginUseCaseTest {
 
@@ -13,7 +17,7 @@ class LoginUseCaseTest {
         override suspend fun login(
             phoneNumber: String,
             password: String,
-        ): AppResult<LoginResult> = AppResult.Success(LoginResult("user_001", "Test"))
+        ): AppResult<LoginResult> = AppResult.Success(LoginResult("user_001", "Test", sampleToken))
     }
 
     private val errorRepository = object : AuthRepository {
@@ -62,6 +66,16 @@ class LoginUseCaseTest {
         val result = useCase(phoneNumber = "13800138000", password = "123456")
         assertTrue(result is AppResult.Success)
         assertEquals("user_001", (result as AppResult.Success).data.userId)
+    }
+
+    @Test
+    fun `successful login result contains token`() = runTest {
+        val useCase = LoginUseCase(successRepository)
+        val result = useCase(phoneNumber = "13800138000", password = "123456")
+        assertTrue(result is AppResult.Success)
+        val token = (result as AppResult.Success).data.token
+        assertNotNull(token)
+        assertEquals("sample-access", token.accessToken)
     }
 
     @Test

@@ -1,34 +1,32 @@
 package com.example.jensenkotlinapp.data.session
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
+import com.example.jensenkotlinapp.core.model.AuthToken
+import com.example.jensenkotlinapp.core.security.SecureTokenStorage
 import com.example.jensenkotlinapp.domain.session.SessionRepository
 import com.example.jensenkotlinapp.domain.session.SessionState
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class SessionRepositoryImpl(
-    private val dataStore: DataStore<Preferences>,
+    private val tokenStorage: SecureTokenStorage,
+    private val clock: () -> Long = { System.currentTimeMillis() },
 ) : SessionRepository {
 
     override fun observeSession(): Flow<SessionState> {
-        return dataStore.data.map { preferences ->
+        return tokenStorage.observeToken().map { token ->
+            val isValid = token != null && token.expiresAtEpochMillis > clock()
             SessionState(
-                isLoggedIn = preferences[SessionKeys.IS_LOGGED_IN] ?: false,
+                isLoggedIn = isValid,
+                hasValidToken = isValid,
             )
         }
     }
 
-    override suspend fun markLoggedIn() {
-        dataStore.edit { preferences ->
-            preferences[SessionKeys.IS_LOGGED_IN] = true
-        }
+    override suspend fun markLoggedIn(token: AuthToken) {
+        tokenStorage.saveToken(token)
     }
 
     override suspend fun clearSession() {
-        dataStore.edit { preferences ->
-            preferences.remove(SessionKeys.IS_LOGGED_IN)
-        }
+        tokenStorage.clearToken()
     }
 }

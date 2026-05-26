@@ -69,7 +69,6 @@ private fun AppNavHostContent(
         composable(AppRoute.Login.route) {
             LoginRoute(
                 onLoginSuccess = {
-                    viewModel.onLoginSuccess()
                     navController.navigate(AppRoute.Home.route) {
                         popUpTo(0) { inclusive = true }
                     }

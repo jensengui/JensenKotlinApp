@@ -1,7 +1,7 @@
 package com.example.jensenkotlinapp.navigation
 
+import com.example.jensenkotlinapp.core.model.AuthToken
 import com.example.jensenkotlinapp.domain.session.ClearSessionUseCase
-import com.example.jensenkotlinapp.domain.session.MarkLoggedInUseCase
 import com.example.jensenkotlinapp.domain.session.ObserveSessionUseCase
 import com.example.jensenkotlinapp.domain.session.SessionRepository
 import com.example.jensenkotlinapp.domain.session.SessionState
@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -43,11 +44,11 @@ class AppNavViewModelTest {
     }
 
     @Test
-    fun `onLoginSuccess calls markLoggedIn`() = runTest {
+    fun `logged in session produces LoggedIn startState`() = runTest {
+        sessionRepository.setLoggedIn(true)
         val viewModel = createViewModel()
-        viewModel.onLoginSuccess()
-        advanceUntilIdle()
-        assertTrue(sessionRepository.isLoggedIn)
+        val state = viewModel.startState.first { it !is AppStartState.Loading }
+        assertTrue(state is AppStartState.LoggedIn)
     }
 
     @Test
@@ -60,12 +61,9 @@ class AppNavViewModelTest {
     }
 
     @Test
-    fun `onLoginSuccess then onLogout resets to logged out`() = runTest {
+    fun `onLogout from logged in resets to logged out`() = runTest {
+        sessionRepository.setLoggedIn(true)
         val viewModel = createViewModel()
-        viewModel.onLoginSuccess()
-        advanceUntilIdle()
-        assertTrue(sessionRepository.isLoggedIn)
-
         viewModel.onLogout()
         advanceUntilIdle()
         assertTrue(!sessionRepository.isLoggedIn)
@@ -74,7 +72,6 @@ class AppNavViewModelTest {
     private fun createViewModel(): AppNavViewModel {
         return AppNavViewModel(
             observeSessionUseCase = ObserveSessionUseCase(sessionRepository),
-            markLoggedInUseCase = MarkLoggedInUseCase(sessionRepository),
             clearSessionUseCase = ClearSessionUseCase(sessionRepository),
         )
     }
@@ -84,17 +81,17 @@ class AppNavViewModelTest {
         val isLoggedIn: Boolean get() = _session.value.isLoggedIn
 
         fun setLoggedIn(value: Boolean) {
-            _session.value = SessionState(isLoggedIn = value)
+            _session.value = SessionState(isLoggedIn = value, hasValidToken = value)
         }
 
         override fun observeSession(): Flow<SessionState> = _session
 
-        override suspend fun markLoggedIn() {
-            _session.value = SessionState(isLoggedIn = true)
+        override suspend fun markLoggedIn(token: AuthToken) {
+            _session.value = SessionState(isLoggedIn = true, hasValidToken = true)
         }
 
         override suspend fun clearSession() {
-            _session.value = SessionState(isLoggedIn = false)
+            _session.value = SessionState(isLoggedIn = false, hasValidToken = false)
         }
     }
 }

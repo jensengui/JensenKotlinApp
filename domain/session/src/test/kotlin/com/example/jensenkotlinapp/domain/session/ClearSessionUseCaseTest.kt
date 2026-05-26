@@ -1,5 +1,6 @@
 package com.example.jensenkotlinapp.domain.session
 
+import com.example.jensenkotlinapp.core.model.AuthToken
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertFalse
@@ -19,7 +20,7 @@ class ClearSessionUseCaseTest {
 
     @Test
     fun `invoke clears session`() = runTest {
-        repository.markLoggedIn()
+        repository.markLoggedIn(AuthToken("access", "refresh", 2000000000000L))
         useCase()
         assertFalse(repository.observeSession().first().isLoggedIn)
     }

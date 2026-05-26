@@ -223,7 +223,7 @@ ViewModel
   → 映射到 UiState
 ```
 
-## 5. 敏感信息保护
+## 5. 拦截器
 
 ### SensitiveHeaderInterceptor
 
@@ -233,6 +233,25 @@ ViewModel
 - `Set-Cookie`
 
 Authorization header **不自动移除**（有明确业务语义，由业务层控制）。
+
+### AuthorizationHeaderInterceptor
+
+`AuthorizationHeaderInterceptor` 为预留的 OkHttp 拦截器，负责在出站请求中注入 `Authorization: Bearer <token>` header。
+
+```kotlin
+class AuthorizationHeaderInterceptor(
+    private val tokenProvider: () -> String?,
+) : Interceptor
+```
+
+**行为**：
+- tokenProvider 返回 null 或 blank → 不添加 Authorization header
+- tokenProvider 返回有效 token → 添加 `Authorization: Bearer <token>`
+- 请求已存在 Authorization header → 覆盖为最新 token
+
+**当前状态：已定义并测试，未接入 OkHttpClientFactory。**
+
+不接入原因：DataStore 是异步 Flow 数据源，OkHttp Interceptor 是同步接口，强行通过 `runBlocking` 桥接会阻塞调用线程。后续真实 Auth API 阶段应提供同步 token provider（如内存缓存 + OkHttp Authenticator）后再注册。
 
 ### 数据日志规则（设计原则）
 

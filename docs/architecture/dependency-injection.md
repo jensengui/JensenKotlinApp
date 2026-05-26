@@ -41,7 +41,7 @@ Stage 11: Hilt DI (app/di/ Modules)
 
 | 层 | Hilt 渗透 | @Inject | @Module |
 |---|---|---|---|
-| app | 完全 | @HiltAndroidApp, @AndroidEntryPoint, AppNavViewModel | 6 个 @Module |
+| app | 完全 | @HiltAndroidApp, @AndroidEntryPoint, AppNavViewModel | 7 个 @Module |
 | feature | ViewModel | @HiltViewModel | 否 |
 | domain | 零 | 否 | 否 |
 | data | 零 | 否 | 否 |
@@ -55,7 +55,8 @@ Stage 11: Hilt DI (app/di/ Modules)
 app/src/main/java/com/example/jensenkotlinapp/di/
 ├── AppConfigModule.kt    ← @Provides AppConfig
 ├── DatabaseModule.kt     ← @Provides JensenDatabase, ContentDao
-├── SessionModule.kt      ← @Provides SessionRepository + UseCases
+├── SecurityModule.kt     ← @Provides SecureTokenStorage (DataStoreTokenStorage)
+├── SessionModule.kt      ← @Provides SessionRepository + UseCases (consumes SecureTokenStorage)
 ├── AuthModule.kt         ← @Provides AuthRepository, LoginUseCase
 └── ContentModule.kt      ← @Provides ContentRepository + UseCases
 ```

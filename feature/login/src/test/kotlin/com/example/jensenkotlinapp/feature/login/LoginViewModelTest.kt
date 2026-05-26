@@ -2,13 +2,23 @@ package com.example.jensenkotlinapp.feature.login
 
 import com.example.jensenkotlinapp.core.common.AppError
 import com.example.jensenkotlinapp.core.common.AppResult
+import com.example.jensenkotlinapp.core.model.AuthToken
 import com.example.jensenkotlinapp.domain.auth.AuthRepository
 import com.example.jensenkotlinapp.domain.auth.LoginResult
 import com.example.jensenkotlinapp.domain.auth.LoginUseCase
+import com.example.jensenkotlinapp.domain.session.MarkLoggedInUseCase
+import com.example.jensenkotlinapp.domain.session.SessionRepository
+import com.example.jensenkotlinapp.domain.session.SessionState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,35 +27,46 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoginViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
 
-    private val successUseCase = LoginUseCase(
-        object : AuthRepository {
-            override suspend fun login(
-                phoneNumber: String,
-                password: String,
-            ): AppResult<LoginResult> =
-                AppResult.Success(LoginResult("user_001", "Test"))
-        },
-    )
+    private val sampleToken = AuthToken("sample-access", "sample-refresh", 2000000000000L)
+    private val sampleLoginResult = LoginResult("user_001", "Test", sampleToken)
 
-    private val errorUseCase = LoginUseCase(
-        object : AuthRepository {
-            override suspend fun login(
-                phoneNumber: String,
-                password: String,
-            ): AppResult<LoginResult> =
-                AppResult.Error(AppError.Business("手机号或密码错误"))
-        },
-    )
+    private val successRepo = object : AuthRepository {
+        override suspend fun login(
+            phoneNumber: String,
+            password: String,
+        ): AppResult<LoginResult> = AppResult.Success(sampleLoginResult)
+    }
+
+    private val errorRepo = object : AuthRepository {
+        override suspend fun login(
+            phoneNumber: String,
+            password: String,
+        ): AppResult<LoginResult> =
+            AppResult.Error(AppError.Business("手机号或密码错误"))
+    }
+
+    private class FakeSessionRepository : SessionRepository {
+        private val _session = MutableStateFlow(SessionState(isLoggedIn = false))
+        var lastSavedToken: AuthToken? = null
+
+        override fun observeSession(): Flow<SessionState> = _session
+
+        override suspend fun markLoggedIn(token: AuthToken) {
+            lastSavedToken = token
+            _session.value = SessionState(isLoggedIn = true, hasValidToken = true)
+        }
+
+        override suspend fun clearSession() {
+            lastSavedToken = null
+            _session.value = SessionState(isLoggedIn = false, hasValidToken = false)
+        }
+    }
 
     @Before
     fun setUp() {
@@ -57,60 +78,70 @@ class LoginViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun createViewModel(authRepo: AuthRepository = successRepo): Pair<LoginViewModel, FakeSessionRepository> {
+        val sessionRepo = FakeSessionRepository()
+        val vm = LoginViewModel(
+            loginUseCase = LoginUseCase(authRepo),
+            markLoggedInUseCase = MarkLoggedInUseCase(sessionRepo),
+        )
+        return vm to sessionRepo
+    }
+
     @Test
     fun `initial state is correct`() {
-        val viewModel = LoginViewModel(successUseCase)
-        assertEquals(LoginUiState(), viewModel.uiState.value)
+        val (vm, _) = createViewModel()
+        assertEquals(LoginUiState(), vm.uiState.value)
     }
 
     @Test
     fun `phoneNumberChanged updates state and clears errors`() = runTest {
-        val viewModel = LoginViewModel(successUseCase)
-        viewModel.onAction(LoginUiAction.PhoneNumberChanged("138"))
-        assertEquals("138", viewModel.uiState.value.phoneNumber)
-        assertNull(viewModel.uiState.value.phoneNumberError)
-        assertNull(viewModel.uiState.value.loginError)
+        val (vm, _) = createViewModel()
+        vm.onAction(LoginUiAction.PhoneNumberChanged("138"))
+        assertEquals("138", vm.uiState.value.phoneNumber)
+        assertNull(vm.uiState.value.phoneNumberError)
+        assertNull(vm.uiState.value.loginError)
     }
 
     @Test
     fun `passwordChanged updates state and clears errors`() = runTest {
-        val viewModel = LoginViewModel(successUseCase)
-        viewModel.onAction(LoginUiAction.PasswordChanged("abc"))
-        assertEquals("abc", viewModel.uiState.value.password)
-        assertNull(viewModel.uiState.value.passwordError)
-        assertNull(viewModel.uiState.value.loginError)
+        val (vm, _) = createViewModel()
+        vm.onAction(LoginUiAction.PasswordChanged("abc"))
+        assertEquals("abc", vm.uiState.value.password)
+        assertNull(vm.uiState.value.passwordError)
+        assertNull(vm.uiState.value.loginError)
     }
 
     @Test
     fun `login with empty fields sets validation errors`() = runTest {
-        val viewModel = LoginViewModel(successUseCase)
-        viewModel.onAction(LoginUiAction.LoginClicked)
+        val (vm, _) = createViewModel()
+        vm.onAction(LoginUiAction.LoginClicked)
         advanceUntilIdle()
-        assertFalse(viewModel.uiState.value.isLoading)
-        // UseCase validates phone first and returns immediately
-        assertNotNull(viewModel.uiState.value.phoneNumberError)
+        assertFalse(vm.uiState.value.isLoading)
+        assertNotNull(vm.uiState.value.phoneNumberError)
     }
 
     @Test
     fun `login with valid credentials emits LoginSuccess`() = runTest {
-        val viewModel = LoginViewModel(successUseCase)
-        viewModel.onAction(LoginUiAction.PhoneNumberChanged("13800138000"))
-        viewModel.onAction(LoginUiAction.PasswordChanged("123456"))
-        viewModel.onAction(LoginUiAction.LoginClicked)
+        val (vm, sessionRepo) = createViewModel()
+        vm.onAction(LoginUiAction.PhoneNumberChanged("13800138000"))
+        vm.onAction(LoginUiAction.PasswordChanged("123456"))
+        vm.onAction(LoginUiAction.LoginClicked)
         advanceUntilIdle()
-        val effect = viewModel.effect.first()
+        val effect = vm.effect.first()
         assertTrue(effect is LoginUiEffect.LoginSuccess)
-        assertFalse(viewModel.uiState.value.isLoading)
+        assertEquals(sampleToken, sessionRepo.lastSavedToken)
+        assertFalse(vm.uiState.value.isLoading)
     }
 
     @Test
-    fun `login with wrong credentials sets loginError`() = runTest {
-        val viewModel = LoginViewModel(errorUseCase)
-        viewModel.onAction(LoginUiAction.PhoneNumberChanged("13800138000"))
-        viewModel.onAction(LoginUiAction.PasswordChanged("123456"))
-        viewModel.onAction(LoginUiAction.LoginClicked)
+    fun `login with wrong credentials sets loginError and does not save token`() = runTest {
+        val (vm, sessionRepo) = createViewModel(errorRepo)
+        vm.onAction(LoginUiAction.PhoneNumberChanged("13800138000"))
+        vm.onAction(LoginUiAction.PasswordChanged("123456"))
+        vm.onAction(LoginUiAction.LoginClicked)
         advanceUntilIdle()
-        assertFalse(viewModel.uiState.value.isLoading)
-        assertNotNull(viewModel.uiState.value.loginError)
+        assertFalse(vm.uiState.value.isLoading)
+        assertNotNull(vm.uiState.value.loginError)
+        assertNull(sessionRepo.lastSavedToken)
     }
 }

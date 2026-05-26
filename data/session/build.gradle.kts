@@ -18,10 +18,11 @@ android {
 
 dependencies {
     implementation(project(":domain:session"))
-    implementation(project(":core:datastore"))
-    implementation(libs.androidx.datastore.preferences)
+    implementation(project(":core:security"))
+    implementation(project(":core:model"))
     implementation(libs.kotlinx.coroutines.core)
 
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.junit)
+    testImplementation(libs.androidx.datastore.preferences.core)
 }
