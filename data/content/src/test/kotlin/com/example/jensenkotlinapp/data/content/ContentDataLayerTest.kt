@@ -60,19 +60,24 @@ class NetworkErrorMapperTest {
     }
 
     @Test
-    fun `Forbidden maps to AppError Server 403`() {
+    fun `Forbidden maps to AppError Forbidden`() {
         val error = NetworkError.Forbidden("forbidden")
         val appError = error.toAppError()
-        assertTrue(appError is AppError.Server)
-        assertEquals(403, (appError as AppError.Server).code)
+        assertTrue(appError is AppError.Forbidden)
     }
 
     @Test
-    fun `NotFound maps to AppError Server 404`() {
+    fun `NotFound maps to AppError NotFound`() {
         val error = NetworkError.NotFound("not found")
         val appError = error.toAppError()
-        assertTrue(appError is AppError.Server)
-        assertEquals(404, (appError as AppError.Server).code)
+        assertTrue(appError is AppError.NotFound)
+    }
+
+    @Test
+    fun `Unauthorized maps to AppError Unauthorized`() {
+        val error = NetworkError.Unauthorized("unauthorized")
+        val appError = error.toAppError()
+        assertTrue(appError is AppError.Unauthorized)
     }
 
     @Test
@@ -91,10 +96,10 @@ class NetworkErrorMapperTest {
     }
 
     @Test
-    fun `SerializationError maps to AppError Unknown`() {
+    fun `SerializationError maps to AppError Serialization`() {
         val error = NetworkError.SerializationError("bad json")
         val appError = error.toAppError()
-        assertTrue(appError is AppError.Unknown)
+        assertTrue(appError is AppError.Serialization)
     }
 }
 
@@ -230,8 +235,7 @@ class ContentRepositoryImplTest {
         val result = repo.getContentDetail("non_existent")
         assertTrue(result is AppResult.Error)
         val error = (result as AppResult.Error).error
-        assertTrue(error is AppError.Server)
-        assertEquals(404, (error as AppError.Server).code)
+        assertTrue(error is AppError.NotFound)
     }
 
     @Test

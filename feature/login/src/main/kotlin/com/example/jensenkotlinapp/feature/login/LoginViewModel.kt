@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.jensenkotlinapp.core.common.AppError
 import com.example.jensenkotlinapp.core.common.AppResult
+import com.example.jensenkotlinapp.core.common.ErrorMessageMapper
 import com.example.jensenkotlinapp.core.logging.AppLog
 import com.example.jensenkotlinapp.domain.auth.LoginUseCase
 import com.example.jensenkotlinapp.domain.session.MarkLoggedInUseCase
@@ -72,17 +73,18 @@ class LoginViewModel @Inject constructor(
     private suspend fun handleError(error: AppError) {
         when (error) {
             is AppError.Validation -> {
+                val userMessage = ErrorMessageMapper.toUserMessage(error)
                 _uiState.update {
                     when (error.field) {
-                        "phoneNumber" -> it.copy(phoneNumberError = error.message)
-                        "password" -> it.copy(passwordError = error.message)
-                        else -> it.copy(loginError = error.message)
+                        "phoneNumber" -> it.copy(phoneNumberError = userMessage)
+                        "password" -> it.copy(passwordError = userMessage)
+                        else -> it.copy(loginError = userMessage)
                     }
                 }
             }
 
             else -> {
-                _uiState.update { it.copy(loginError = error.message) }
+                _uiState.update { it.copy(loginError = ErrorMessageMapper.toUserMessage(error)) }
             }
         }
     }

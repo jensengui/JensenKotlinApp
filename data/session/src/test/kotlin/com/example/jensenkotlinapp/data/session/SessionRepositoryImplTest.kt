@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import com.example.jensenkotlinapp.core.model.AuthToken
 import com.example.jensenkotlinapp.core.security.DataStoreTokenStorage
 import com.example.jensenkotlinapp.core.security.SecureTokenStorage
+import com.example.jensenkotlinapp.domain.session.SessionStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -48,6 +49,7 @@ class SessionRepositoryImplTest {
     fun `initial state is not logged in`() = runTest {
         val state = repository.observeSession().first()
         assertFalse(state.isLoggedIn)
+        assertEquals(SessionStatus.LoggedOut, state.status)
     }
 
     @Test
@@ -56,6 +58,7 @@ class SessionRepositoryImplTest {
         val state = repository.observeSession().first()
         assertTrue(state.isLoggedIn)
         assertTrue(state.hasValidToken)
+        assertEquals(SessionStatus.LoggedIn, state.status)
     }
 
     @Test
@@ -64,6 +67,7 @@ class SessionRepositoryImplTest {
         val state = repository.observeSession().first()
         assertFalse(state.isLoggedIn)
         assertFalse(state.hasValidToken)
+        assertEquals(SessionStatus.Expired, state.status)
     }
 
     @Test
@@ -72,6 +76,7 @@ class SessionRepositoryImplTest {
         repository.clearSession()
         val state = repository.observeSession().first()
         assertFalse(state.isLoggedIn)
+        assertEquals(SessionStatus.LoggedOut, state.status)
         assertNull(tokenStorage.observeToken().first())
     }
 
@@ -80,13 +85,16 @@ class SessionRepositoryImplTest {
         repository.clearSession()
         val state = repository.observeSession().first()
         assertFalse(state.isLoggedIn)
+        assertEquals(SessionStatus.LoggedOut, state.status)
     }
 
     @Test
     fun `new instance reads persisted token from DataStore`() = runTest {
         tokenStorage.saveToken(validToken)
         val newRepo = SessionRepositoryImpl(DataStoreTokenStorage(dataStore), clock = fixedClock)
-        assertTrue(newRepo.observeSession().first().isLoggedIn)
+        val state = newRepo.observeSession().first()
+        assertTrue(state.isLoggedIn)
+        assertEquals(SessionStatus.LoggedIn, state.status)
     }
 
     @Test
@@ -95,5 +103,6 @@ class SessionRepositoryImplTest {
         repository.markLoggedIn(exactlyNow)
         val state = repository.observeSession().first()
         assertFalse(state.isLoggedIn)
+        assertEquals(SessionStatus.Expired, state.status)
     }
 }

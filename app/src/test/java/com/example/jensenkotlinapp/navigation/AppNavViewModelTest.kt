@@ -5,6 +5,7 @@ import com.example.jensenkotlinapp.domain.session.ClearSessionUseCase
 import com.example.jensenkotlinapp.domain.session.ObserveSessionUseCase
 import com.example.jensenkotlinapp.domain.session.SessionRepository
 import com.example.jensenkotlinapp.domain.session.SessionState
+import com.example.jensenkotlinapp.domain.session.SessionStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -69,6 +70,14 @@ class AppNavViewModelTest {
         assertTrue(!sessionRepository.isLoggedIn)
     }
 
+    @Test
+    fun `expired session produces SessionExpired startState`() = runTest {
+        sessionRepository.setExpired()
+        val viewModel = createViewModel()
+        val state = viewModel.startState.first { it !is AppStartState.Loading }
+        assertTrue(state is AppStartState.SessionExpired)
+    }
+
     private fun createViewModel(): AppNavViewModel {
         return AppNavViewModel(
             observeSessionUseCase = ObserveSessionUseCase(sessionRepository),
@@ -81,17 +90,37 @@ class AppNavViewModelTest {
         val isLoggedIn: Boolean get() = _session.value.isLoggedIn
 
         fun setLoggedIn(value: Boolean) {
-            _session.value = SessionState(isLoggedIn = value, hasValidToken = value)
+            _session.value = SessionState(
+                isLoggedIn = value,
+                hasValidToken = value,
+                status = if (value) SessionStatus.LoggedIn else SessionStatus.LoggedOut,
+            )
+        }
+
+        fun setExpired() {
+            _session.value = SessionState(
+                isLoggedIn = false,
+                hasValidToken = false,
+                status = SessionStatus.Expired,
+            )
         }
 
         override fun observeSession(): Flow<SessionState> = _session
 
         override suspend fun markLoggedIn(token: AuthToken) {
-            _session.value = SessionState(isLoggedIn = true, hasValidToken = true)
+            _session.value = SessionState(
+                isLoggedIn = true,
+                hasValidToken = true,
+                status = SessionStatus.LoggedIn,
+            )
         }
 
         override suspend fun clearSession() {
-            _session.value = SessionState(isLoggedIn = false, hasValidToken = false)
+            _session.value = SessionState(
+                isLoggedIn = false,
+                hasValidToken = false,
+                status = SessionStatus.LoggedOut,
+            )
         }
     }
 }

@@ -195,7 +195,6 @@ class RetrofitContentRepositoryIntegrationTest {
 
         assertTrue(result is AppResult.Error)
         val error = (result as AppResult.Error).error
-        assertTrue("Expected AppError.Server but got ${error::class.simpleName}", error is AppError.Server)
-        assertEquals(404, (error as AppError.Server).code)
+        assertTrue("Expected AppError.NotFound but got ${error::class.simpleName}", error is AppError.NotFound)
     }
 }

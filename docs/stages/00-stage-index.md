@@ -22,6 +22,7 @@
 | 12 | Design System / UI State Polish | 已完成 | 未提交 | 9 个基础组件、2 个设计令牌、feature 页面统一使用 DesignSystem 组件、核心依赖 ui-tooling-preview |
 | 13 | Search / Refresh / Simple Pagination | 已完成 | 未提交 | ContentQuery/ContentPage、pageSize+1 探测、upsertContents 缓存、提交式搜索、显式刷新/加载更多按钮 |
 | 14 | Auth Token / Secure Storage | 已完成 | 未提交 | core:security、SecureTokenStorage、DataStoreTokenStorage、AuthToken、AuthorizationHeaderInterceptor、token-based session、提交式登录 |
+| 15 | Unified Error Handling / Session Expired | 已完成 | 未提交 | AppError 统一、ErrorMessageMapper、SessionStatus、SessionExpired、NetworkError→AppError 语义化映射 |
 
 ## 模块依赖关系演进
 
@@ -203,9 +204,9 @@ data:content  (Android Library + serialization)  ← 从 Kotlin Library 切换
 - **Stage 12**: 扩展 core:designsystem、9 个基础组件（Scaffold/TopAppBar/Loading/Error/Empty/PrimaryButton/OutlinedButton/Card/TextField）、2 个设计令牌（Dimens/Shapes）、feature 页面统一使用 DesignSystem 组件、不引入 material-icons-extended、不修改 ViewModel/Route/Contract/Hilt Module。
 - **Stage 13**: 搜索/刷新/简单分页、ContentQuery/ContentPage 领域模型、pageSize+1 探测策略（Fake/Retrofit/Room 三源统一）、upsertContents 缓存策略、提交式搜索（SearchKeywordChanged vs SearchSubmitted）、显式刷新/加载更多按钮、不引入 Paging3/新依赖、不修改 Room schema/Mock API/ContentDetail。
 - **Stage 14**: Auth Token / Secure Storage、AuthToken 领域模型、core:security 模块、SecureTokenStorage 接口、DataStoreTokenStorage plaintext sample 实现、AuthorizationHeaderInterceptor（未接入 OkHttpClient）、token-based session 推导、LoginViewModel 提交式 token 保存、AppNavViewModel.onLoginSuccess() 移除、不接真实登录接口、不加密、不刷新 token、不修改 Content/Room/Mock API。
+- **Stage 15**: Unified Error Handling / Session Expired、AppError 统一改造（message→String?、新增 Unauthorized/Forbidden/NotFound/Serialization/SessionExpired）、ErrorMessageMapper 默认文案映射、SessionStatus 枚举扩展、SessionExpired AppStartState、NetworkError→AppError 语义化映射、feature 层统一使用 ErrorMessageMapper、不做 refresh token/401 重试/Snackbar Toast。
 
 ## 后续阶段规划（待定）
 
-- Stage 15: 统一错误页面
 - Stage 16: 复杂导航参数（Safe Args 等价方案）
 - Stage 17: Hilt 测试替换 + 真实 Auth/Token 接入

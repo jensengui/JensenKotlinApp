@@ -11,10 +11,10 @@ internal class FakeSessionRepository : SessionRepository {
     override fun observeSession(): Flow<SessionState> = _session
 
     override suspend fun markLoggedIn(token: AuthToken) {
-        _session.value = SessionState(isLoggedIn = true, hasValidToken = true)
+        _session.value = SessionState(isLoggedIn = true, hasValidToken = true, status = SessionStatus.LoggedIn)
     }
 
     override suspend fun clearSession() {
-        _session.value = SessionState(isLoggedIn = false, hasValidToken = false)
+        _session.value = SessionState(isLoggedIn = false, hasValidToken = false, status = SessionStatus.LoggedOut)
     }
 }
