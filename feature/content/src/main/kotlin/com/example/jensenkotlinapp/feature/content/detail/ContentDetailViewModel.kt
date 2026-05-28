@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.jensenkotlinapp.core.common.AppResult
+import com.example.jensenkotlinapp.core.common.ErrorMessageMapper
 import com.example.jensenkotlinapp.core.logging.AppLog
 import com.example.jensenkotlinapp.core.navigation.AppRoute
 import com.example.jensenkotlinapp.domain.content.GetContentDetailUseCase
@@ -60,8 +61,9 @@ class ContentDetailViewModel @Inject constructor(
                     )
                 }
                 is AppResult.Error -> {
-                    AppLog.e("Failed to load content detail: ${result.error.message}")
-                    _uiState.value = ContentDetailUiState.Error(message = result.error.message)
+                    val userMessage = ErrorMessageMapper.toUserMessage(result.error)
+                    AppLog.e("Failed to load content detail: $userMessage")
+                    _uiState.value = ContentDetailUiState.Error(message = userMessage)
                 }
             }
         }

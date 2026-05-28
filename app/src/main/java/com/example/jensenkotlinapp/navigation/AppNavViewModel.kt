@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.jensenkotlinapp.core.logging.AppLog
 import com.example.jensenkotlinapp.domain.session.ClearSessionUseCase
 import com.example.jensenkotlinapp.domain.session.ObserveSessionUseCase
+import com.example.jensenkotlinapp.domain.session.SessionStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +22,11 @@ class AppNavViewModel @Inject constructor(
 
     val startState: StateFlow<AppStartState> = observeSessionUseCase()
         .map { session ->
-            if (session.isLoggedIn) AppStartState.LoggedIn else AppStartState.LoggedOut
+            when (session.status) {
+                SessionStatus.LoggedIn -> AppStartState.LoggedIn
+                SessionStatus.LoggedOut -> AppStartState.LoggedOut
+                SessionStatus.Expired -> AppStartState.SessionExpired
+            }
         }
         .stateIn(
             scope = viewModelScope,

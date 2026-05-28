@@ -9,6 +9,7 @@ import com.example.jensenkotlinapp.domain.auth.LoginUseCase
 import com.example.jensenkotlinapp.domain.session.MarkLoggedInUseCase
 import com.example.jensenkotlinapp.domain.session.SessionRepository
 import com.example.jensenkotlinapp.domain.session.SessionState
+import com.example.jensenkotlinapp.domain.session.SessionStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -59,12 +60,12 @@ class LoginViewModelTest {
 
         override suspend fun markLoggedIn(token: AuthToken) {
             lastSavedToken = token
-            _session.value = SessionState(isLoggedIn = true, hasValidToken = true)
+            _session.value = SessionState(isLoggedIn = true, hasValidToken = true, status = SessionStatus.LoggedIn)
         }
 
         override suspend fun clearSession() {
             lastSavedToken = null
-            _session.value = SessionState(isLoggedIn = false, hasValidToken = false)
+            _session.value = SessionState(isLoggedIn = false, hasValidToken = false, status = SessionStatus.LoggedOut)
         }
     }
 

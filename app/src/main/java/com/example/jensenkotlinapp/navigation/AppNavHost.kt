@@ -45,7 +45,7 @@ fun AppNavHost() {
             )
         }
 
-        is AppStartState.LoggedOut -> {
+        is AppStartState.LoggedOut, is AppStartState.SessionExpired -> {
             AppNavHostContent(
                 startDestination = AppRoute.Login.route,
                 viewModel = viewModel,

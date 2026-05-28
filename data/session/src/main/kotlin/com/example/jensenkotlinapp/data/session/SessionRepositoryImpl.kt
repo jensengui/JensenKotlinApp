@@ -4,6 +4,7 @@ import com.example.jensenkotlinapp.core.model.AuthToken
 import com.example.jensenkotlinapp.core.security.SecureTokenStorage
 import com.example.jensenkotlinapp.domain.session.SessionRepository
 import com.example.jensenkotlinapp.domain.session.SessionState
+import com.example.jensenkotlinapp.domain.session.SessionStatus
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -14,11 +15,23 @@ class SessionRepositoryImpl(
 
     override fun observeSession(): Flow<SessionState> {
         return tokenStorage.observeToken().map { token ->
-            val isValid = token != null && token.expiresAtEpochMillis > clock()
-            SessionState(
-                isLoggedIn = isValid,
-                hasValidToken = isValid,
-            )
+            when {
+                token == null -> SessionState(
+                    isLoggedIn = false,
+                    hasValidToken = false,
+                    status = SessionStatus.LoggedOut,
+                )
+                token.expiresAtEpochMillis <= clock() -> SessionState(
+                    isLoggedIn = false,
+                    hasValidToken = false,
+                    status = SessionStatus.Expired,
+                )
+                else -> SessionState(
+                    isLoggedIn = true,
+                    hasValidToken = true,
+                    status = SessionStatus.LoggedIn,
+                )
+            }
         }
     }
 

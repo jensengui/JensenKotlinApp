@@ -3,6 +3,7 @@ package com.example.jensenkotlinapp.feature.content.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.jensenkotlinapp.core.common.AppResult
+import com.example.jensenkotlinapp.core.common.ErrorMessageMapper
 import com.example.jensenkotlinapp.core.logging.AppLog
 import com.example.jensenkotlinapp.domain.content.ContentItem
 import com.example.jensenkotlinapp.domain.content.ContentQuery
@@ -237,8 +238,9 @@ class ContentListViewModel @Inject constructor(
                     onSuccess(result.data)
                 }
                 is AppResult.Error -> {
-                    AppLog.e("Failed to load content list: ${result.error.message}")
-                    onError(result.error.message)
+                    val userMessage = ErrorMessageMapper.toUserMessage(result.error)
+                    AppLog.e("Failed to load content list: $userMessage")
+                    onError(userMessage)
                 }
             }
             isLoading = false
