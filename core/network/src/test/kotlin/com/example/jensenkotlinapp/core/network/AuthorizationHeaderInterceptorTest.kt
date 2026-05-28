@@ -12,7 +12,6 @@ import org.junit.Before
 import org.junit.Test
 
 class AuthorizationHeaderInterceptorTest {
-
     private val mockWebServer = MockWebServer()
 
     @Before
@@ -29,13 +28,17 @@ class AuthorizationHeaderInterceptorTest {
     fun `null token does not add Authorization header`() {
         mockWebServer.enqueue(MockResponse().setResponseCode(200))
 
-        val client = OkHttpClient.Builder()
-            .addInterceptor(AuthorizationHeaderInterceptor { null })
-            .build()
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(AuthorizationHeaderInterceptor { null })
+                .build()
 
-        val request = Request.Builder()
-            .url(mockWebServer.url("/test"))
-            .build()
+        val request =
+            Request
+                .Builder()
+                .url(mockWebServer.url("/test"))
+                .build()
 
         client.newCall(request).execute().close()
 
@@ -47,13 +50,17 @@ class AuthorizationHeaderInterceptorTest {
     fun `blank token does not add Authorization header`() {
         mockWebServer.enqueue(MockResponse().setResponseCode(200))
 
-        val client = OkHttpClient.Builder()
-            .addInterceptor(AuthorizationHeaderInterceptor { "  " })
-            .build()
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(AuthorizationHeaderInterceptor { "  " })
+                .build()
 
-        val request = Request.Builder()
-            .url(mockWebServer.url("/test"))
-            .build()
+        val request =
+            Request
+                .Builder()
+                .url(mockWebServer.url("/test"))
+                .build()
 
         client.newCall(request).execute().close()
 
@@ -65,13 +72,17 @@ class AuthorizationHeaderInterceptorTest {
     fun `valid token adds Bearer Authorization header`() {
         mockWebServer.enqueue(MockResponse().setResponseCode(200))
 
-        val client = OkHttpClient.Builder()
-            .addInterceptor(AuthorizationHeaderInterceptor { "test-token" })
-            .build()
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(AuthorizationHeaderInterceptor { "test-token" })
+                .build()
 
-        val request = Request.Builder()
-            .url(mockWebServer.url("/test"))
-            .build()
+        val request =
+            Request
+                .Builder()
+                .url(mockWebServer.url("/test"))
+                .build()
 
         client.newCall(request).execute().close()
 
@@ -83,14 +94,18 @@ class AuthorizationHeaderInterceptorTest {
     fun `existing Authorization header is overwritten`() {
         mockWebServer.enqueue(MockResponse().setResponseCode(200))
 
-        val client = OkHttpClient.Builder()
-            .addInterceptor(AuthorizationHeaderInterceptor { "new-token" })
-            .build()
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(AuthorizationHeaderInterceptor { "new-token" })
+                .build()
 
-        val request = Request.Builder()
-            .url(mockWebServer.url("/test"))
-            .header("Authorization", "Bearer old-token")
-            .build()
+        val request =
+            Request
+                .Builder()
+                .url(mockWebServer.url("/test"))
+                .header("Authorization", "Bearer old-token")
+                .build()
 
         client.newCall(request).execute().close()
 

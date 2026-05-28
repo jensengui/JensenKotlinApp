@@ -31,41 +31,47 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LoginViewModelTest {
-
     private val testDispatcher = StandardTestDispatcher()
 
     private val sampleToken = AuthToken("sample-access", "sample-refresh", 2000000000000L)
     private val sampleLoginResult = LoginResult("user_001", "Test", sampleToken)
 
-    private val successRepo = object : AuthRepository {
-        override suspend fun login(
-            phoneNumber: String,
-            password: String,
-        ): AppResult<LoginResult> = AppResult.Success(sampleLoginResult)
-    }
+    private val successRepo =
+        object : AuthRepository {
+            override suspend fun login(
+                phoneNumber: String,
+                password: String,
+            ): AppResult<LoginResult> = AppResult.Success(sampleLoginResult)
 
-    private val errorRepo = object : AuthRepository {
-        override suspend fun login(
-            phoneNumber: String,
-            password: String,
-        ): AppResult<LoginResult> =
-            AppResult.Error(AppError.Business("手机号或密码错误"))
-    }
+            override suspend fun refreshToken(refreshToken: String): AppResult<AuthToken> =
+                AppResult.Error(AppError.Unauthorized())
+        }
+
+    private val errorRepo =
+        object : AuthRepository {
+            override suspend fun login(
+                phoneNumber: String,
+                password: String,
+            ): AppResult<LoginResult> = AppResult.Error(AppError.Business("手机号或密码错误"))
+
+            override suspend fun refreshToken(refreshToken: String): AppResult<AuthToken> =
+                AppResult.Error(AppError.Unauthorized())
+        }
 
     private class FakeSessionRepository : SessionRepository {
-        private val _session = MutableStateFlow(SessionState(isLoggedIn = false))
+        private val session = MutableStateFlow(SessionState(isLoggedIn = false))
         var lastSavedToken: AuthToken? = null
 
-        override fun observeSession(): Flow<SessionState> = _session
+        override fun observeSession(): Flow<SessionState> = session
 
         override suspend fun markLoggedIn(token: AuthToken) {
             lastSavedToken = token
-            _session.value = SessionState(isLoggedIn = true, hasValidToken = true, status = SessionStatus.LoggedIn)
+            session.value = SessionState(isLoggedIn = true, hasValidToken = true, status = SessionStatus.LoggedIn)
         }
 
         override suspend fun clearSession() {
             lastSavedToken = null
-            _session.value = SessionState(isLoggedIn = false, hasValidToken = false, status = SessionStatus.LoggedOut)
+            session.value = SessionState(isLoggedIn = false, hasValidToken = false, status = SessionStatus.LoggedOut)
         }
     }
 
@@ -81,10 +87,11 @@ class LoginViewModelTest {
 
     private fun createViewModel(authRepo: AuthRepository = successRepo): Pair<LoginViewModel, FakeSessionRepository> {
         val sessionRepo = FakeSessionRepository()
-        val vm = LoginViewModel(
-            loginUseCase = LoginUseCase(authRepo),
-            markLoggedInUseCase = MarkLoggedInUseCase(sessionRepo),
-        )
+        val vm =
+            LoginViewModel(
+                loginUseCase = LoginUseCase(authRepo),
+                markLoggedInUseCase = MarkLoggedInUseCase(sessionRepo),
+            )
         return vm to sessionRepo
     }
 
@@ -95,54 +102,59 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun `phoneNumberChanged updates state and clears errors`() = runTest {
-        val (vm, _) = createViewModel()
-        vm.onAction(LoginUiAction.PhoneNumberChanged("138"))
-        assertEquals("138", vm.uiState.value.phoneNumber)
-        assertNull(vm.uiState.value.phoneNumberError)
-        assertNull(vm.uiState.value.loginError)
-    }
+    fun `phoneNumberChanged updates state and clears errors`() =
+        runTest {
+            val (vm, _) = createViewModel()
+            vm.onAction(LoginUiAction.PhoneNumberChanged("138"))
+            assertEquals("138", vm.uiState.value.phoneNumber)
+            assertNull(vm.uiState.value.phoneNumberError)
+            assertNull(vm.uiState.value.loginError)
+        }
 
     @Test
-    fun `passwordChanged updates state and clears errors`() = runTest {
-        val (vm, _) = createViewModel()
-        vm.onAction(LoginUiAction.PasswordChanged("abc"))
-        assertEquals("abc", vm.uiState.value.password)
-        assertNull(vm.uiState.value.passwordError)
-        assertNull(vm.uiState.value.loginError)
-    }
+    fun `passwordChanged updates state and clears errors`() =
+        runTest {
+            val (vm, _) = createViewModel()
+            vm.onAction(LoginUiAction.PasswordChanged("abc"))
+            assertEquals("abc", vm.uiState.value.password)
+            assertNull(vm.uiState.value.passwordError)
+            assertNull(vm.uiState.value.loginError)
+        }
 
     @Test
-    fun `login with empty fields sets validation errors`() = runTest {
-        val (vm, _) = createViewModel()
-        vm.onAction(LoginUiAction.LoginClicked)
-        advanceUntilIdle()
-        assertFalse(vm.uiState.value.isLoading)
-        assertNotNull(vm.uiState.value.phoneNumberError)
-    }
+    fun `login with empty fields sets validation errors`() =
+        runTest {
+            val (vm, _) = createViewModel()
+            vm.onAction(LoginUiAction.LoginClicked)
+            advanceUntilIdle()
+            assertFalse(vm.uiState.value.isLoading)
+            assertNotNull(vm.uiState.value.phoneNumberError)
+        }
 
     @Test
-    fun `login with valid credentials emits LoginSuccess`() = runTest {
-        val (vm, sessionRepo) = createViewModel()
-        vm.onAction(LoginUiAction.PhoneNumberChanged("13800138000"))
-        vm.onAction(LoginUiAction.PasswordChanged("123456"))
-        vm.onAction(LoginUiAction.LoginClicked)
-        advanceUntilIdle()
-        val effect = vm.effect.first()
-        assertTrue(effect is LoginUiEffect.LoginSuccess)
-        assertEquals(sampleToken, sessionRepo.lastSavedToken)
-        assertFalse(vm.uiState.value.isLoading)
-    }
+    fun `login with valid credentials emits LoginSuccess`() =
+        runTest {
+            val (vm, sessionRepo) = createViewModel()
+            vm.onAction(LoginUiAction.PhoneNumberChanged("13800138000"))
+            vm.onAction(LoginUiAction.PasswordChanged("123456"))
+            vm.onAction(LoginUiAction.LoginClicked)
+            advanceUntilIdle()
+            val effect = vm.effect.first()
+            assertTrue(effect is LoginUiEffect.LoginSuccess)
+            assertEquals(sampleToken, sessionRepo.lastSavedToken)
+            assertFalse(vm.uiState.value.isLoading)
+        }
 
     @Test
-    fun `login with wrong credentials sets loginError and does not save token`() = runTest {
-        val (vm, sessionRepo) = createViewModel(errorRepo)
-        vm.onAction(LoginUiAction.PhoneNumberChanged("13800138000"))
-        vm.onAction(LoginUiAction.PasswordChanged("123456"))
-        vm.onAction(LoginUiAction.LoginClicked)
-        advanceUntilIdle()
-        assertFalse(vm.uiState.value.isLoading)
-        assertNotNull(vm.uiState.value.loginError)
-        assertNull(sessionRepo.lastSavedToken)
-    }
+    fun `login with wrong credentials sets loginError and does not save token`() =
+        runTest {
+            val (vm, sessionRepo) = createViewModel(errorRepo)
+            vm.onAction(LoginUiAction.PhoneNumberChanged("13800138000"))
+            vm.onAction(LoginUiAction.PasswordChanged("123456"))
+            vm.onAction(LoginUiAction.LoginClicked)
+            advanceUntilIdle()
+            assertFalse(vm.uiState.value.isLoading)
+            assertNotNull(vm.uiState.value.loginError)
+            assertNull(sessionRepo.lastSavedToken)
+        }
 }

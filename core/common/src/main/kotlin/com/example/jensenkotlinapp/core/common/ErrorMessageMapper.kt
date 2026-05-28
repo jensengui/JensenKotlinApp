@@ -13,9 +13,8 @@ package com.example.jensenkotlinapp.core.common
  * - No token, phone number, password, or Authorization header is included.
  */
 object ErrorMessageMapper {
-
-    fun toUserMessage(error: AppError): String {
-        return when (error) {
+    fun toUserMessage(error: AppError): String =
+        when (error) {
             is AppError.Network -> error.message ?: "网络连接异常，请稍后重试"
             is AppError.Server -> error.message ?: "服务器异常，请稍后重试"
             is AppError.Unauthorized -> error.message ?: "登录状态已失效，请重新登录"
@@ -27,5 +26,4 @@ object ErrorMessageMapper {
             is AppError.SessionExpired -> error.message ?: "登录已过期，请重新登录"
             is AppError.Unknown -> error.message ?: "发生未知错误，请稍后重试"
         }
-    }
 }

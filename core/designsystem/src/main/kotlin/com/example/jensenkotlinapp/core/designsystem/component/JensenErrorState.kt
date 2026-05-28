@@ -22,9 +22,10 @@ fun JensenErrorState(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(JensenDimens.sectionSpacingXl),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(JensenDimens.sectionSpacingXl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

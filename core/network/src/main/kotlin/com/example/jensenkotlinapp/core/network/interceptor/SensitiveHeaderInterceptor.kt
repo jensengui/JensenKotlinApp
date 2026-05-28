@@ -4,7 +4,6 @@ import okhttp3.Interceptor
 import okhttp3.Response
 
 class SensitiveHeaderInterceptor : Interceptor {
-
     private val blockedHeaders = setOf("Cookie", "Set-Cookie")
 
     override fun intercept(chain: Interceptor.Chain): Response {

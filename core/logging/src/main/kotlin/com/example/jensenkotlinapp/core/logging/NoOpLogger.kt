@@ -8,10 +8,29 @@ package com.example.jensenkotlinapp.core.logging
  * when a logger is required but output is not desired.
  */
 class NoOpLogger : AppLogger {
+    override fun v(
+        message: String,
+        tag: String,
+    ) = Unit
 
-    override fun v(message: String, tag: String) = Unit
-    override fun d(message: String, tag: String) = Unit
-    override fun i(message: String, tag: String) = Unit
-    override fun w(message: String, tag: String) = Unit
-    override fun e(message: String, throwable: Throwable?, tag: String) = Unit
+    override fun d(
+        message: String,
+        tag: String,
+    ) = Unit
+
+    override fun i(
+        message: String,
+        tag: String,
+    ) = Unit
+
+    override fun w(
+        message: String,
+        tag: String,
+    ) = Unit
+
+    override fun e(
+        message: String,
+        throwable: Throwable?,
+        tag: String,
+    ) = Unit
 }

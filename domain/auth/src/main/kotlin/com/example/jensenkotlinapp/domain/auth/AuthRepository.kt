@@ -10,7 +10,10 @@ import com.example.jensenkotlinapp.core.model.AuthToken
  * against a remote API or a local fake for development/testing.
  */
 interface AuthRepository {
-    suspend fun login(phoneNumber: String, password: String): AppResult<LoginResult>
+    suspend fun login(
+        phoneNumber: String,
+        password: String,
+    ): AppResult<LoginResult>
 
     suspend fun refreshToken(refreshToken: String): AppResult<AuthToken>
 }

@@ -20,30 +20,26 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object SessionModule {
+    @Provides
+    @Singleton
+    fun provideDataStore(
+        @ApplicationContext context: Context,
+    ): DataStore<Preferences> = context.appPreferencesDataStore
 
     @Provides
     @Singleton
-    fun provideDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
-        context.appPreferencesDataStore
+    fun provideSessionRepository(tokenStorage: SecureTokenStorage): SessionRepository =
+        SessionRepositoryImpl(tokenStorage)
 
     @Provides
     @Singleton
-    fun provideSessionRepository(
-        tokenStorage: SecureTokenStorage,
-    ): SessionRepository = SessionRepositoryImpl(tokenStorage)
+    fun provideObserveSessionUseCase(repo: SessionRepository): ObserveSessionUseCase = ObserveSessionUseCase(repo)
 
     @Provides
     @Singleton
-    fun provideObserveSessionUseCase(repo: SessionRepository): ObserveSessionUseCase =
-        ObserveSessionUseCase(repo)
+    fun provideMarkLoggedInUseCase(repo: SessionRepository): MarkLoggedInUseCase = MarkLoggedInUseCase(repo)
 
     @Provides
     @Singleton
-    fun provideMarkLoggedInUseCase(repo: SessionRepository): MarkLoggedInUseCase =
-        MarkLoggedInUseCase(repo)
-
-    @Provides
-    @Singleton
-    fun provideClearSessionUseCase(repo: SessionRepository): ClearSessionUseCase =
-        ClearSessionUseCase(repo)
+    fun provideClearSessionUseCase(repo: SessionRepository): ClearSessionUseCase = ClearSessionUseCase(repo)
 }

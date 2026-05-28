@@ -10,9 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.jensenkotlinapp.core.designsystem.JensenKotlinAppTheme
 
 @Composable
-fun JensenLoadingState(
-    modifier: Modifier = Modifier,
-) {
+fun JensenLoadingState(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,

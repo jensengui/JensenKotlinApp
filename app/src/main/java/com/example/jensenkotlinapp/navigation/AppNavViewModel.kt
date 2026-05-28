@@ -15,29 +15,30 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class AppNavViewModel @Inject constructor(
-    private val observeSessionUseCase: ObserveSessionUseCase,
-    private val clearSessionUseCase: ClearSessionUseCase,
-) : ViewModel() {
+class AppNavViewModel
+    @Inject
+    constructor(
+        private val observeSessionUseCase: ObserveSessionUseCase,
+        private val clearSessionUseCase: ClearSessionUseCase,
+    ) : ViewModel() {
+        val startState: StateFlow<AppStartState> =
+            observeSessionUseCase()
+                .map { session ->
+                    when (session.status) {
+                        SessionStatus.LoggedIn -> AppStartState.LoggedIn
+                        SessionStatus.LoggedOut -> AppStartState.LoggedOut
+                        SessionStatus.Expired -> AppStartState.SessionExpired
+                    }
+                }.stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(5_000),
+                    initialValue = AppStartState.Loading,
+                )
 
-    val startState: StateFlow<AppStartState> = observeSessionUseCase()
-        .map { session ->
-            when (session.status) {
-                SessionStatus.LoggedIn -> AppStartState.LoggedIn
-                SessionStatus.LoggedOut -> AppStartState.LoggedOut
-                SessionStatus.Expired -> AppStartState.SessionExpired
+        fun onLogout() {
+            viewModelScope.launch {
+                clearSessionUseCase()
+                AppLog.i("User logged out — session cleared")
             }
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = AppStartState.Loading,
-        )
-
-    fun onLogout() {
-        viewModelScope.launch {
-            clearSessionUseCase()
-            AppLog.i("User logged out — session cleared")
-        }
     }
-}

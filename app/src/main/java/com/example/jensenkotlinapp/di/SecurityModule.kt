@@ -13,10 +13,8 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object SecurityModule {
-
     @Provides
     @Singleton
-    fun provideSecureTokenStorage(
-        dataStore: DataStore<Preferences>,
-    ): SecureTokenStorage = DataStoreTokenStorage(dataStore)
+    fun provideSecureTokenStorage(dataStore: DataStore<Preferences>): SecureTokenStorage =
+        DataStoreTokenStorage(dataStore)
 }

@@ -5,16 +5,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal class FakeSessionRepository : SessionRepository {
+    private val session = MutableStateFlow(SessionState(isLoggedIn = false))
 
-    private val _session = MutableStateFlow(SessionState(isLoggedIn = false))
-
-    override fun observeSession(): Flow<SessionState> = _session
+    override fun observeSession(): Flow<SessionState> = session
 
     override suspend fun markLoggedIn(token: AuthToken) {
-        _session.value = SessionState(isLoggedIn = true, hasValidToken = true, status = SessionStatus.LoggedIn)
+        session.value = SessionState(isLoggedIn = true, hasValidToken = true, status = SessionStatus.LoggedIn)
     }
 
     override suspend fun clearSession() {
-        _session.value = SessionState(isLoggedIn = false, hasValidToken = false, status = SessionStatus.LoggedOut)
+        session.value = SessionState(isLoggedIn = false, hasValidToken = false, status = SessionStatus.LoggedOut)
     }
 }

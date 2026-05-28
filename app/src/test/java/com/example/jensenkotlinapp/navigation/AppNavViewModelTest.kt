@@ -23,7 +23,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppNavViewModelTest {
-
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var sessionRepository: InMemorySessionRepository
 
@@ -39,88 +38,96 @@ class AppNavViewModelTest {
     }
 
     @Test
-    fun `initial startState is Loading`() = runTest {
-        val viewModel = createViewModel()
-        assertTrue(viewModel.startState.value is AppStartState.Loading)
-    }
+    fun `initial startState is Loading`() =
+        runTest {
+            val viewModel = createViewModel()
+            assertTrue(viewModel.startState.value is AppStartState.Loading)
+        }
 
     @Test
-    fun `logged in session produces LoggedIn startState`() = runTest {
-        sessionRepository.setLoggedIn(true)
-        val viewModel = createViewModel()
-        val state = viewModel.startState.first { it !is AppStartState.Loading }
-        assertTrue(state is AppStartState.LoggedIn)
-    }
+    fun `logged in session produces LoggedIn startState`() =
+        runTest {
+            sessionRepository.setLoggedIn(true)
+            val viewModel = createViewModel()
+            val state = viewModel.startState.first { it !is AppStartState.Loading }
+            assertTrue(state is AppStartState.LoggedIn)
+        }
 
     @Test
-    fun `onLogout calls clearSession`() = runTest {
-        sessionRepository.setLoggedIn(true)
-        val viewModel = createViewModel()
-        viewModel.onLogout()
-        advanceUntilIdle()
-        assertTrue(!sessionRepository.isLoggedIn)
-    }
+    fun `onLogout calls clearSession`() =
+        runTest {
+            sessionRepository.setLoggedIn(true)
+            val viewModel = createViewModel()
+            viewModel.onLogout()
+            advanceUntilIdle()
+            assertTrue(!sessionRepository.isLoggedIn)
+        }
 
     @Test
-    fun `onLogout from logged in resets to logged out`() = runTest {
-        sessionRepository.setLoggedIn(true)
-        val viewModel = createViewModel()
-        viewModel.onLogout()
-        advanceUntilIdle()
-        assertTrue(!sessionRepository.isLoggedIn)
-    }
+    fun `onLogout from logged in resets to logged out`() =
+        runTest {
+            sessionRepository.setLoggedIn(true)
+            val viewModel = createViewModel()
+            viewModel.onLogout()
+            advanceUntilIdle()
+            assertTrue(!sessionRepository.isLoggedIn)
+        }
 
     @Test
-    fun `expired session produces SessionExpired startState`() = runTest {
-        sessionRepository.setExpired()
-        val viewModel = createViewModel()
-        val state = viewModel.startState.first { it !is AppStartState.Loading }
-        assertTrue(state is AppStartState.SessionExpired)
-    }
+    fun `expired session produces SessionExpired startState`() =
+        runTest {
+            sessionRepository.setExpired()
+            val viewModel = createViewModel()
+            val state = viewModel.startState.first { it !is AppStartState.Loading }
+            assertTrue(state is AppStartState.SessionExpired)
+        }
 
-    private fun createViewModel(): AppNavViewModel {
-        return AppNavViewModel(
+    private fun createViewModel(): AppNavViewModel =
+        AppNavViewModel(
             observeSessionUseCase = ObserveSessionUseCase(sessionRepository),
             clearSessionUseCase = ClearSessionUseCase(sessionRepository),
         )
-    }
 
     private class InMemorySessionRepository : SessionRepository {
-        private val _session = MutableStateFlow(SessionState(isLoggedIn = false))
-        val isLoggedIn: Boolean get() = _session.value.isLoggedIn
+        private val session = MutableStateFlow(SessionState(isLoggedIn = false))
+        val isLoggedIn: Boolean get() = session.value.isLoggedIn
 
         fun setLoggedIn(value: Boolean) {
-            _session.value = SessionState(
-                isLoggedIn = value,
-                hasValidToken = value,
-                status = if (value) SessionStatus.LoggedIn else SessionStatus.LoggedOut,
-            )
+            session.value =
+                SessionState(
+                    isLoggedIn = value,
+                    hasValidToken = value,
+                    status = if (value) SessionStatus.LoggedIn else SessionStatus.LoggedOut,
+                )
         }
 
         fun setExpired() {
-            _session.value = SessionState(
-                isLoggedIn = false,
-                hasValidToken = false,
-                status = SessionStatus.Expired,
-            )
+            session.value =
+                SessionState(
+                    isLoggedIn = false,
+                    hasValidToken = false,
+                    status = SessionStatus.Expired,
+                )
         }
 
-        override fun observeSession(): Flow<SessionState> = _session
+        override fun observeSession(): Flow<SessionState> = session
 
         override suspend fun markLoggedIn(token: AuthToken) {
-            _session.value = SessionState(
-                isLoggedIn = true,
-                hasValidToken = true,
-                status = SessionStatus.LoggedIn,
-            )
+            session.value =
+                SessionState(
+                    isLoggedIn = true,
+                    hasValidToken = true,
+                    status = SessionStatus.LoggedIn,
+                )
         }
 
         override suspend fun clearSession() {
-            _session.value = SessionState(
-                isLoggedIn = false,
-                hasValidToken = false,
-                status = SessionStatus.LoggedOut,
-            )
+            session.value =
+                SessionState(
+                    isLoggedIn = false,
+                    hasValidToken = false,
+                    status = SessionStatus.LoggedOut,
+                )
         }
     }
 }

@@ -19,7 +19,6 @@ import org.junit.Test
 import java.io.File
 
 class SessionRepositoryImplTest {
-
     private lateinit var dataStore: DataStore<Preferences>
     private lateinit var tokenStorage: SecureTokenStorage
     private lateinit var repository: SessionRepositoryImpl
@@ -33,9 +32,10 @@ class SessionRepositoryImplTest {
     @Before
     fun setUp() {
         tempDir = createTempDir("session_test")
-        dataStore = PreferenceDataStoreFactory.create(
-            produceFile = { tempDir.resolve("test.preferences_pb") },
-        )
+        dataStore =
+            PreferenceDataStoreFactory.create(
+                produceFile = { tempDir.resolve("test.preferences_pb") },
+            )
         tokenStorage = DataStoreTokenStorage(dataStore)
         repository = SessionRepositoryImpl(tokenStorage, clock = fixedClock)
     }
@@ -46,63 +46,70 @@ class SessionRepositoryImplTest {
     }
 
     @Test
-    fun `initial state is not logged in`() = runTest {
-        val state = repository.observeSession().first()
-        assertFalse(state.isLoggedIn)
-        assertEquals(SessionStatus.LoggedOut, state.status)
-    }
+    fun `initial state is not logged in`() =
+        runTest {
+            val state = repository.observeSession().first()
+            assertFalse(state.isLoggedIn)
+            assertEquals(SessionStatus.LoggedOut, state.status)
+        }
 
     @Test
-    fun `valid token gives isLoggedIn true`() = runTest {
-        repository.markLoggedIn(validToken)
-        val state = repository.observeSession().first()
-        assertTrue(state.isLoggedIn)
-        assertTrue(state.hasValidToken)
-        assertEquals(SessionStatus.LoggedIn, state.status)
-    }
+    fun `valid token gives isLoggedIn true`() =
+        runTest {
+            repository.markLoggedIn(validToken)
+            val state = repository.observeSession().first()
+            assertTrue(state.isLoggedIn)
+            assertTrue(state.hasValidToken)
+            assertEquals(SessionStatus.LoggedIn, state.status)
+        }
 
     @Test
-    fun `expired token gives isLoggedIn false`() = runTest {
-        repository.markLoggedIn(expiredToken)
-        val state = repository.observeSession().first()
-        assertFalse(state.isLoggedIn)
-        assertFalse(state.hasValidToken)
-        assertEquals(SessionStatus.Expired, state.status)
-    }
+    fun `expired token gives isLoggedIn false`() =
+        runTest {
+            repository.markLoggedIn(expiredToken)
+            val state = repository.observeSession().first()
+            assertFalse(state.isLoggedIn)
+            assertFalse(state.hasValidToken)
+            assertEquals(SessionStatus.Expired, state.status)
+        }
 
     @Test
-    fun `clearSession removes token and gives isLoggedIn false`() = runTest {
-        repository.markLoggedIn(validToken)
-        repository.clearSession()
-        val state = repository.observeSession().first()
-        assertFalse(state.isLoggedIn)
-        assertEquals(SessionStatus.LoggedOut, state.status)
-        assertNull(tokenStorage.observeToken().first())
-    }
+    fun `clearSession removes token and gives isLoggedIn false`() =
+        runTest {
+            repository.markLoggedIn(validToken)
+            repository.clearSession()
+            val state = repository.observeSession().first()
+            assertFalse(state.isLoggedIn)
+            assertEquals(SessionStatus.LoggedOut, state.status)
+            assertNull(tokenStorage.observeToken().first())
+        }
 
     @Test
-    fun `clearSession on fresh session stays false`() = runTest {
-        repository.clearSession()
-        val state = repository.observeSession().first()
-        assertFalse(state.isLoggedIn)
-        assertEquals(SessionStatus.LoggedOut, state.status)
-    }
+    fun `clearSession on fresh session stays false`() =
+        runTest {
+            repository.clearSession()
+            val state = repository.observeSession().first()
+            assertFalse(state.isLoggedIn)
+            assertEquals(SessionStatus.LoggedOut, state.status)
+        }
 
     @Test
-    fun `new instance reads persisted token from DataStore`() = runTest {
-        tokenStorage.saveToken(validToken)
-        val newRepo = SessionRepositoryImpl(DataStoreTokenStorage(dataStore), clock = fixedClock)
-        val state = newRepo.observeSession().first()
-        assertTrue(state.isLoggedIn)
-        assertEquals(SessionStatus.LoggedIn, state.status)
-    }
+    fun `new instance reads persisted token from DataStore`() =
+        runTest {
+            tokenStorage.saveToken(validToken)
+            val newRepo = SessionRepositoryImpl(DataStoreTokenStorage(dataStore), clock = fixedClock)
+            val state = newRepo.observeSession().first()
+            assertTrue(state.isLoggedIn)
+            assertEquals(SessionStatus.LoggedIn, state.status)
+        }
 
     @Test
-    fun `token expiring right now gives isLoggedIn false`() = runTest {
-        val exactlyNow = AuthToken("access", "refresh", fixedNow)
-        repository.markLoggedIn(exactlyNow)
-        val state = repository.observeSession().first()
-        assertFalse(state.isLoggedIn)
-        assertEquals(SessionStatus.Expired, state.status)
-    }
+    fun `token expiring right now gives isLoggedIn false`() =
+        runTest {
+            val exactlyNow = AuthToken("access", "refresh", fixedNow)
+            repository.markLoggedIn(exactlyNow)
+            val state = repository.observeSession().first()
+            assertFalse(state.isLoggedIn)
+            assertEquals(SessionStatus.Expired, state.status)
+        }
 }

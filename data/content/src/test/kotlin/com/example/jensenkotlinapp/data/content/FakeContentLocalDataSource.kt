@@ -6,16 +6,21 @@ import com.example.jensenkotlinapp.data.content.local.ContentLocalDataSource
 internal class FakeContentLocalDataSource : ContentLocalDataSource {
     private val store = mutableListOf<ContentEntity>()
 
-    override suspend fun getContentList(keyword: String, limit: Int, offset: Int): List<ContentEntity> {
-        val filtered = if (keyword.isBlank()) {
-            store.toList()
-        } else {
-            store.filter {
-                it.title.contains(keyword, ignoreCase = true) ||
-                    it.summary.contains(keyword, ignoreCase = true) ||
-                    it.body.contains(keyword, ignoreCase = true)
+    override suspend fun getContentList(
+        keyword: String,
+        limit: Int,
+        offset: Int,
+    ): List<ContentEntity> {
+        val filtered =
+            if (keyword.isBlank()) {
+                store.toList()
+            } else {
+                store.filter {
+                    it.title.contains(keyword, ignoreCase = true) ||
+                        it.summary.contains(keyword, ignoreCase = true) ||
+                        it.body.contains(keyword, ignoreCase = true)
+                }
             }
-        }
         return filtered.drop(offset).take(limit)
     }
 

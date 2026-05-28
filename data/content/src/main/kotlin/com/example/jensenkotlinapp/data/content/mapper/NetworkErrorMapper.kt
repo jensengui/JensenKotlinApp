@@ -3,8 +3,8 @@ package com.example.jensenkotlinapp.data.content.mapper
 import com.example.jensenkotlinapp.core.common.AppError
 import com.example.jensenkotlinapp.core.network.NetworkError
 
-internal fun NetworkError.toAppError(): AppError {
-    return when (this) {
+internal fun NetworkError.toAppError(): AppError =
+    when (this) {
         is NetworkError.NetworkUnavailable -> AppError.Network(message = message)
         is NetworkError.Timeout -> AppError.Network(message = message)
         is NetworkError.Unauthorized -> AppError.Unauthorized(message = message)
@@ -14,4 +14,3 @@ internal fun NetworkError.toAppError(): AppError {
         is NetworkError.SerializationError -> AppError.Serialization(message = message)
         is NetworkError.Unknown -> AppError.Unknown(message = message)
     }
-}

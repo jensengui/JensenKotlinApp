@@ -6,9 +6,11 @@ import com.example.jensenkotlinapp.core.database.entity.ContentEntity
 internal class RoomContentLocalDataSource(
     private val contentDao: ContentDao,
 ) : ContentLocalDataSource {
-
-    override suspend fun getContentList(keyword: String, limit: Int, offset: Int): List<ContentEntity> =
-        contentDao.getContentListPaged(keyword = keyword, limit = limit, offset = offset)
+    override suspend fun getContentList(
+        keyword: String,
+        limit: Int,
+        offset: Int,
+    ): List<ContentEntity> = contentDao.getContentListPaged(keyword = keyword, limit = limit, offset = offset)
 
     override suspend fun getContentById(id: String): ContentEntity? = contentDao.getContentById(id)
 

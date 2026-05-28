@@ -8,7 +8,6 @@ import org.junit.Before
 import org.junit.Test
 
 class ClearSessionUseCaseTest {
-
     private lateinit var repository: FakeSessionRepository
     private lateinit var useCase: ClearSessionUseCase
 
@@ -19,9 +18,10 @@ class ClearSessionUseCaseTest {
     }
 
     @Test
-    fun `invoke clears session`() = runTest {
-        repository.markLoggedIn(AuthToken("access", "refresh", 2000000000000L))
-        useCase()
-        assertFalse(repository.observeSession().first().isLoggedIn)
-    }
+    fun `invoke clears session`() =
+        runTest {
+            repository.markLoggedIn(AuthToken("access", "refresh", 2000000000000L))
+            useCase()
+            assertFalse(repository.observeSession().first().isLoggedIn)
+        }
 }

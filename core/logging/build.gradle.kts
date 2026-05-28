@@ -6,9 +6,10 @@ android {
     namespace = "com.example.jensenkotlinapp.core.logging"
 
     compileSdk {
-        version = release(36) {
-            minorApiLevel = 1
-        }
+        version =
+            release(36) {
+                minorApiLevel = 1
+            }
     }
 
     buildFeatures {

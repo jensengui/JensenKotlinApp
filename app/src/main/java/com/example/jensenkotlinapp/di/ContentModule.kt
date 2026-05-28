@@ -18,38 +18,36 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object ContentModule {
-
     @Provides
     @Singleton
     fun provideContentRepository(
         appConfig: AppConfig,
         contentDao: ContentDao,
-    ): ContentRepository {
-        return when (appConfig.contentRemoteMode) {
-            ContentRemoteMode.Fake -> ContentDataSourceFactory.createFakeRepository(
-                contentDao = contentDao,
-            )
+    ): ContentRepository =
+        when (appConfig.contentRemoteMode) {
+            ContentRemoteMode.Fake ->
+                ContentDataSourceFactory.createFakeRepository(
+                    contentDao = contentDao,
+                )
             ContentRemoteMode.Retrofit -> {
                 val okHttpClient = OkHttpClientFactory.create()
-                val retrofit = RetrofitFactory.create(
-                    baseUrl = appConfig.contentBaseUrl,
-                    okHttpClient = okHttpClient,
-                )
+                val retrofit =
+                    RetrofitFactory.create(
+                        baseUrl = appConfig.contentBaseUrl,
+                        okHttpClient = okHttpClient,
+                    )
                 ContentDataSourceFactory.createRetrofitRepository(
                     retrofit = retrofit,
                     contentDao = contentDao,
                 )
             }
         }
-    }
 
     @Provides
     @Singleton
-    fun provideGetContentListUseCase(repo: ContentRepository): GetContentListUseCase =
-        GetContentListUseCase(repo)
+    fun provideGetContentListUseCase(repo: ContentRepository): GetContentListUseCase = GetContentListUseCase(repo)
 
     @Provides
     @Singleton
-    fun provideGetContentDetailUseCase(repo: ContentRepository): GetContentDetailUseCase =
-        GetContentDetailUseCase(repo)
+    fun provideGetContentDetailUseCase(repo: ContentRepository): GetContentDetailUseCase = GetContentDetailUseCase(repo)
 }

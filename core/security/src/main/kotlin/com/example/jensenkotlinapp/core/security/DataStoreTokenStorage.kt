@@ -24,9 +24,8 @@ import kotlinx.coroutines.flow.map
 class DataStoreTokenStorage(
     private val dataStore: DataStore<Preferences>,
 ) : SecureTokenStorage {
-
-    override fun observeToken(): Flow<AuthToken?> {
-        return dataStore.data.map { prefs ->
+    override fun observeToken(): Flow<AuthToken?> =
+        dataStore.data.map { prefs ->
             val accessToken = prefs[KEY_ACCESS_TOKEN]
             val refreshToken = prefs[KEY_REFRESH_TOKEN]
             val expiresAt = prefs[KEY_EXPIRES_AT]
@@ -40,7 +39,6 @@ class DataStoreTokenStorage(
                 )
             }
         }
-    }
 
     override suspend fun saveToken(token: AuthToken) {
         if (token.accessToken.isBlank() || token.refreshToken.isBlank()) {

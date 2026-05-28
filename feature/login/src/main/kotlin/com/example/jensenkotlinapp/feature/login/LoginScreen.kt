@@ -25,9 +25,10 @@ fun LoginScreen(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = JensenDimens.screenHorizontalPadding),
+        modifier =
+            modifier
+                .fillMaxSize()
+                .padding(horizontal = JensenDimens.screenHorizontalPadding),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -95,12 +96,13 @@ private fun LoginScreenPreview() {
 private fun LoginScreenWithErrorPreview() {
     JensenKotlinAppTheme {
         LoginScreen(
-            uiState = LoginUiState(
-                phoneNumber = "138",
-                password = "123",
-                phoneNumberError = "手机号格式不正确",
-                passwordError = "密码长度不能少于6位",
-            ),
+            uiState =
+                LoginUiState(
+                    phoneNumber = "138",
+                    password = "123",
+                    phoneNumberError = "手机号格式不正确",
+                    passwordError = "密码长度不能少于6位",
+                ),
             onAction = {},
         )
     }

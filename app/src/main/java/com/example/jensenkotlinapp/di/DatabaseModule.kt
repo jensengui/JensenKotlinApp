@@ -14,13 +14,12 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {
-
     @Provides
     @Singleton
-    fun provideDatabase(@ApplicationContext context: Context): JensenDatabase =
-        DatabaseProvider.create(context)
+    fun provideDatabase(
+        @ApplicationContext context: Context,
+    ): JensenDatabase = DatabaseProvider.create(context)
 
     @Provides
-    fun provideContentDao(database: JensenDatabase): ContentDao =
-        database.contentDao()
+    fun provideContentDao(database: JensenDatabase): ContentDao = database.contentDao()
 }

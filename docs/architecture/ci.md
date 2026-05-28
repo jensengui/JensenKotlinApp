@@ -12,6 +12,8 @@ push / PR → main
   ├── JDK 17 Temurin
   ├── Gradle setup (cached)
   ├── check-forbidden-files.sh
+  ├── quality-check.sh
+  │    └── ktlintCheck
   ├── ci-check.sh
   │    ├── assembleDebug
   │    ├── test (276 tests)
@@ -60,6 +62,7 @@ build (ubuntu-latest, 30min)
   ├── Setup JDK 17
   ├── Setup Gradle
   ├── check-forbidden-files.sh    (~1s)
+  ├── quality-check.sh            (ktlintCheck)
   ├── assembleDebug                (编译 + 依赖)
   ├── test                         (276 tests)
   ├── lintDebug                    (静态分析)
@@ -89,6 +92,14 @@ build (ubuntu-latest, 30min)
 
 ```bash
 ./scripts/release-check.sh
+```
+
+### quality-check.sh
+
+运行 ktlint 代码风格检查。本地运行：
+
+```bash
+./scripts/quality-check.sh
 ```
 
 ### check-forbidden-files.sh
@@ -134,7 +145,7 @@ permissions:
 
 | 阶段 | 内容 |
 |------|------|
-| 静态分析 | 接入 detekt / ktlint |
+| detekt | 语义级静态分析 |
 | 多 Job 拆分 | build / test / lint 独立 Job 并行 |
 | Matrix 构建 | 多 JDK 版本兼容性验证 |
 | Artifact 上传 | 发布 APK/AAB 到 GitHub Releases |

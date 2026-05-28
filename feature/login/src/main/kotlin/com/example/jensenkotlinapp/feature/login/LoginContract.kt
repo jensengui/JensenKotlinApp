@@ -23,8 +23,14 @@ data class LoginUiState(
  * User actions that the login screen can emit.
  */
 sealed class LoginUiAction {
-    data class PhoneNumberChanged(val value: String) : LoginUiAction()
-    data class PasswordChanged(val value: String) : LoginUiAction()
+    data class PhoneNumberChanged(
+        val value: String,
+    ) : LoginUiAction()
+
+    data class PasswordChanged(
+        val value: String,
+    ) : LoginUiAction()
+
     object LoginClicked : LoginUiAction()
 }
 

@@ -14,24 +14,39 @@ import com.example.jensenkotlinapp.core.logging.BuildConfig.DEBUG
  * which handles platform selection automatically.
  */
 class AndroidAppLogger : AppLogger {
-
-    override fun v(message: String, tag: String) {
+    override fun v(
+        message: String,
+        tag: String,
+    ) {
         if (DEBUG) Log.v(tag, message)
     }
 
-    override fun d(message: String, tag: String) {
+    override fun d(
+        message: String,
+        tag: String,
+    ) {
         if (DEBUG) Log.d(tag, message)
     }
 
-    override fun i(message: String, tag: String) {
+    override fun i(
+        message: String,
+        tag: String,
+    ) {
         if (DEBUG) Log.i(tag, message)
     }
 
-    override fun w(message: String, tag: String) {
+    override fun w(
+        message: String,
+        tag: String,
+    ) {
         if (DEBUG) Log.w(tag, message)
     }
 
-    override fun e(message: String, throwable: Throwable?, tag: String) {
+    override fun e(
+        message: String,
+        throwable: Throwable?,
+        tag: String,
+    ) {
         if (DEBUG) Log.e(tag, message, throwable)
     }
 }

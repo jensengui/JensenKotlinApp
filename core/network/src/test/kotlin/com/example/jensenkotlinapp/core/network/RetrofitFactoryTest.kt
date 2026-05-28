@@ -1,13 +1,10 @@
 package com.example.jensenkotlinapp.core.network
 
-import okhttp3.OkHttpClient
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import retrofit2.Retrofit
 
 class RetrofitFactoryTest {
-
     @Test
     fun `create Retrofit with default config`() {
         val retrofit = RetrofitFactory.create()

@@ -35,7 +35,6 @@ import kotlinx.coroutines.delay
 class FakeAuthRepository(
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : AuthRepository {
-
     override suspend fun login(
         phoneNumber: String,
         password: String,
@@ -50,11 +49,12 @@ class FakeAuthRepository(
                 LoginResult(
                     userId = "user_001",
                     displayName = "测试用户",
-                    token = AuthToken(
-                        accessToken = "sample-access-token",
-                        refreshToken = VALID_REFRESH_TOKEN,
-                        expiresAtEpochMillis = clock() + TOKEN_DURATION_MS,
-                    ),
+                    token =
+                        AuthToken(
+                            accessToken = "sample-access-token",
+                            refreshToken = VALID_REFRESH_TOKEN,
+                            expiresAtEpochMillis = clock() + TOKEN_DURATION_MS,
+                        ),
                 ),
             )
         } else {

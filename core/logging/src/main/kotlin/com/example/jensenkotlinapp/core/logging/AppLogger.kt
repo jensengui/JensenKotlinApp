@@ -15,21 +15,36 @@ package com.example.jensenkotlinapp.core.logging
  * ```
  */
 interface AppLogger {
-
     /** Log a verbose message. */
-    fun v(message: String, tag: String = DEFAULT_TAG)
+    fun v(
+        message: String,
+        tag: String = DEFAULT_TAG,
+    )
 
     /** Log a debug message. */
-    fun d(message: String, tag: String = DEFAULT_TAG)
+    fun d(
+        message: String,
+        tag: String = DEFAULT_TAG,
+    )
 
     /** Log an info message. */
-    fun i(message: String, tag: String = DEFAULT_TAG)
+    fun i(
+        message: String,
+        tag: String = DEFAULT_TAG,
+    )
 
     /** Log a warning message. */
-    fun w(message: String, tag: String = DEFAULT_TAG)
+    fun w(
+        message: String,
+        tag: String = DEFAULT_TAG,
+    )
 
     /** Log an error message with an optional [throwable]. */
-    fun e(message: String, throwable: Throwable? = null, tag: String = DEFAULT_TAG)
+    fun e(
+        message: String,
+        throwable: Throwable? = null,
+        tag: String = DEFAULT_TAG,
+    )
 
     companion object {
         internal const val DEFAULT_TAG = "JensenKotlinApp"

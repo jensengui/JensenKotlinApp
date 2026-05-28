@@ -8,9 +8,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.jensenkotlinapp.core.logging.AppLog
 
 @Composable
-fun LoginRoute(
-    onLoginSuccess: () -> Unit,
-) {
+fun LoginRoute(onLoginSuccess: () -> Unit) {
     val viewModel: LoginViewModel = hiltViewModel()
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()

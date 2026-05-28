@@ -11,7 +11,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AppConfigModule {
-
     @Provides
     @Singleton
     fun provideAppConfig(): AppConfig = AppConfigProvider.fromBuildConfig()

@@ -20,72 +20,73 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class LoginViewModel @Inject constructor(
-    private val loginUseCase: LoginUseCase,
-    private val markLoggedInUseCase: MarkLoggedInUseCase,
-) : ViewModel() {
+class LoginViewModel
+    @Inject
+    constructor(
+        private val loginUseCase: LoginUseCase,
+        private val markLoggedInUseCase: MarkLoggedInUseCase,
+    ) : ViewModel() {
+        private val _uiState = MutableStateFlow(LoginUiState())
+        val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
-    private val _uiState = MutableStateFlow(LoginUiState())
-    val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
+        private val _effect = Channel<LoginUiEffect>(Channel.BUFFERED)
+        val effect: Flow<LoginUiEffect> = _effect.receiveAsFlow()
 
-    private val _effect = Channel<LoginUiEffect>(Channel.BUFFERED)
-    val effect: Flow<LoginUiEffect> = _effect.receiveAsFlow()
-
-    fun onAction(action: LoginUiAction) {
-        when (action) {
-            is LoginUiAction.PhoneNumberChanged -> {
-                _uiState.update {
-                    it.copy(phoneNumber = action.value, phoneNumberError = null, loginError = null)
-                }
-            }
-
-            is LoginUiAction.PasswordChanged -> {
-                _uiState.update {
-                    it.copy(password = action.value, passwordError = null, loginError = null)
-                }
-            }
-
-            is LoginUiAction.LoginClicked -> login()
-        }
-    }
-
-    private fun login() {
-        val state = _uiState.value
-        viewModelScope.launch {
-            _uiState.update { it.copy(isLoading = true, loginError = null) }
-
-            when (val result = loginUseCase(state.phoneNumber, state.password)) {
-                is AppResult.Success -> {
-                    markLoggedInUseCase(result.data.token)
-                    AppLog.i("Login succeeded")
-                    _effect.send(LoginUiEffect.LoginSuccess)
-                }
-
-                is AppResult.Error -> {
-                    handleError(result.error)
-                }
-            }
-
-            _uiState.update { it.copy(isLoading = false) }
-        }
-    }
-
-    private suspend fun handleError(error: AppError) {
-        when (error) {
-            is AppError.Validation -> {
-                val userMessage = ErrorMessageMapper.toUserMessage(error)
-                _uiState.update {
-                    when (error.field) {
-                        "phoneNumber" -> it.copy(phoneNumberError = userMessage)
-                        "password" -> it.copy(passwordError = userMessage)
-                        else -> it.copy(loginError = userMessage)
+        fun onAction(action: LoginUiAction) {
+            when (action) {
+                is LoginUiAction.PhoneNumberChanged -> {
+                    _uiState.update {
+                        it.copy(phoneNumber = action.value, phoneNumberError = null, loginError = null)
                     }
                 }
-            }
 
-            else -> {
-                _uiState.update { it.copy(loginError = ErrorMessageMapper.toUserMessage(error)) }
+                is LoginUiAction.PasswordChanged -> {
+                    _uiState.update {
+                        it.copy(password = action.value, passwordError = null, loginError = null)
+                    }
+                }
+
+                is LoginUiAction.LoginClicked -> login()
+            }
+        }
+
+        private fun login() {
+            val state = _uiState.value
+            viewModelScope.launch {
+                _uiState.update { it.copy(isLoading = true, loginError = null) }
+
+                when (val result = loginUseCase(state.phoneNumber, state.password)) {
+                    is AppResult.Success -> {
+                        markLoggedInUseCase(result.data.token)
+                        AppLog.i("Login succeeded")
+                        _effect.send(LoginUiEffect.LoginSuccess)
+                    }
+
+                    is AppResult.Error -> {
+                        handleError(result.error)
+                    }
+                }
+
+                _uiState.update { it.copy(isLoading = false) }
+            }
+        }
+
+        private suspend fun handleError(error: AppError) {
+            when (error) {
+                is AppError.Validation -> {
+                    val userMessage = ErrorMessageMapper.toUserMessage(error)
+                    _uiState.update {
+                        when (error.field) {
+                            "phoneNumber" -> it.copy(phoneNumberError = userMessage)
+                            "password" -> it.copy(passwordError = userMessage)
+                            else -> it.copy(loginError = userMessage)
+                        }
+                    }
+                }
+
+                else -> {
+                    _uiState.update { it.copy(loginError = ErrorMessageMapper.toUserMessage(error)) }
+                }
             }
         }
     }
-}

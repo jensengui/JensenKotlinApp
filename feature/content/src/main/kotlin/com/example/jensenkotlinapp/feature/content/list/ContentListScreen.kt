@@ -56,9 +56,10 @@ fun ContentListScreen(
         modifier = modifier,
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .padding(paddingValues)
-                .fillMaxSize(),
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .fillMaxSize(),
         ) {
             JensenTextField(
                 value = uiState.keyword,
@@ -66,16 +67,18 @@ fun ContentListScreen(
                 label = "搜索关键词",
                 keyboardType = KeyboardType.Text,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(
-                    onSearch = {
-                        focusManager.clearFocus()
-                        onAction(ContentListUiAction.SearchSubmitted)
-                    },
-                ),
-                modifier = Modifier.padding(
-                    horizontal = JensenDimens.screenHorizontalPadding,
-                    vertical = JensenDimens.itemSpacingMedium,
-                ),
+                keyboardActions =
+                    KeyboardActions(
+                        onSearch = {
+                            focusManager.clearFocus()
+                            onAction(ContentListUiAction.SearchSubmitted)
+                        },
+                    ),
+                modifier =
+                    Modifier.padding(
+                        horizontal = JensenDimens.screenHorizontalPadding,
+                        vertical = JensenDimens.itemSpacingMedium,
+                    ),
             )
 
             when {
@@ -97,9 +100,10 @@ fun ContentListScreen(
 
                 else -> {
                     LazyColumn(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(horizontal = JensenDimens.screenHorizontalPadding),
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .padding(horizontal = JensenDimens.screenHorizontalPadding),
                         verticalArrangement = Arrangement.spacedBy(JensenDimens.itemSpacingMedium),
                     ) {
                         if (uiState.items.isNotEmpty()) {
@@ -116,9 +120,10 @@ fun ContentListScreen(
 
                         item {
                             Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = JensenDimens.itemSpacingLarge),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .padding(vertical = JensenDimens.itemSpacingLarge),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 if (uiState.isLoadingMore) {
@@ -184,14 +189,16 @@ private fun ContentListItem(
 private fun ContentListScreenWithItemsPreview() {
     JensenKotlinAppTheme {
         ContentListScreen(
-            uiState = ContentListUiState(
-                items = listOf(
-                    ContentListItemUiModel("1", "Android 架构概览", "Jetpack 推荐架构"),
-                    ContentListItemUiModel("2", "Kotlin 协程", "异步编程新范式"),
+            uiState =
+                ContentListUiState(
+                    items =
+                        listOf(
+                            ContentListItemUiModel("1", "Android 架构概览", "Jetpack 推荐架构"),
+                            ContentListItemUiModel("2", "Kotlin 协程", "异步编程新范式"),
+                        ),
+                    isInitialLoading = false,
+                    hasMore = true,
                 ),
-                isInitialLoading = false,
-                hasMore = true,
-            ),
             onAction = {},
             onBack = {},
         )
@@ -215,10 +222,11 @@ private fun ContentListScreenLoadingPreview() {
 private fun ContentListScreenEmptyPreview() {
     JensenKotlinAppTheme {
         ContentListScreen(
-            uiState = ContentListUiState(
-                isInitialLoading = false,
-                isEmpty = true,
-            ),
+            uiState =
+                ContentListUiState(
+                    isInitialLoading = false,
+                    isEmpty = true,
+                ),
             onAction = {},
             onBack = {},
         )
@@ -230,10 +238,11 @@ private fun ContentListScreenEmptyPreview() {
 private fun ContentListScreenErrorPreview() {
     JensenKotlinAppTheme {
         ContentListScreen(
-            uiState = ContentListUiState(
-                isInitialLoading = false,
-                errorMessage = "网络连接失败",
-            ),
+            uiState =
+                ContentListUiState(
+                    isInitialLoading = false,
+                    errorMessage = "网络连接失败",
+                ),
             onAction = {},
             onBack = {},
         )
