@@ -31,3 +31,6 @@ jobs:
 
       - run: chmod +x ./scripts/ci-check.sh
       - run: ./scripts/ci-check.sh
+
+      - run: chmod +x ./scripts/release-check.sh
+      - run: ./scripts/release-check.sh

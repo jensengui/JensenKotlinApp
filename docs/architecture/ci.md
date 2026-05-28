@@ -12,10 +12,12 @@ push / PR → main
   ├── JDK 17 Temurin
   ├── Gradle setup (cached)
   ├── check-forbidden-files.sh
-  └── ci-check.sh
-       ├── assembleDebug
-       ├── test (276 tests)
-       └── lintDebug
+  ├── ci-check.sh
+  │    ├── assembleDebug
+  │    ├── test (276 tests)
+  │    └── lintDebug
+  └── release-check.sh
+       └── assembleRelease
 ```
 
 ## 2. 触发条件
@@ -60,7 +62,8 @@ build (ubuntu-latest, 30min)
   ├── check-forbidden-files.sh    (~1s)
   ├── assembleDebug                (编译 + 依赖)
   ├── test                         (276 tests)
-  └── lintDebug                    (静态分析)
+  ├── lintDebug                    (静态分析)
+  └── assembleRelease              (R8 + shrinkResources)
 ```
 
 ### 为什么单 Job
@@ -78,6 +81,14 @@ build (ubuntu-latest, 30min)
 
 ```bash
 ./scripts/ci-check.sh
+```
+
+### release-check.sh
+
+本地 Release 构建验证脚本，验证 R8 和资源压缩。本地运行：
+
+```bash
+./scripts/release-check.sh
 ```
 
 ### check-forbidden-files.sh
@@ -126,6 +137,5 @@ permissions:
 | 静态分析 | 接入 detekt / ktlint |
 | 多 Job 拆分 | build / test / lint 独立 Job 并行 |
 | Matrix 构建 | 多 JDK 版本兼容性验证 |
-| Release 构建 | assembleRelease + ProGuard 验证 |
 | Artifact 上传 | 发布 APK/AAB 到 GitHub Releases |
 | 覆盖率 | JaCoCo + Codecov 接入 |

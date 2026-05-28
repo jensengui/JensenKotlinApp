@@ -1,21 +1,34 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
+# R8 / ProGuard rules for JensenKotlinApp
 #
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# This project uses R8 (full mode) via proguard-android-optimize.txt.
+# Rules are kept minimal — consumer rules from Hilt, Room, and Compose
+# are included automatically via META-INF/proguard/ in their AARs.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# === General ===
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
+# === Retrofit ===
+-keepattributes Signature
+-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
+-keepattributes *Annotation*
 
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+-keepclasseswithmembers interface * {
+    @retrofit2.http.* <methods>;
+}
+
+-dontwarn javax.annotation.**
+-dontwarn kotlin.Unit
+-dontwarn retrofit2.KotlinExtensions
+-dontwarn retrofit2.KotlinExtensions$*
+
+# === kotlinx.serialization ===
+# If assembleRelease fails because R8 strips @Serializable DTO serializers,
+# add per-package rules:
+#
+# -keepclassmembers class <dto.package.name>.** {
+#     *** Companion;
+# }
+# -keepclasseswithmembers class <dto.package.name>.** {
+#     kotlinx.serialization.KSerializer serializer(...);
+# }
