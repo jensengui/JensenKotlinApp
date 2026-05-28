@@ -24,6 +24,7 @@
 | 14 | Auth Token / Secure Storage | 已完成 | 未提交 | core:security、SecureTokenStorage、DataStoreTokenStorage、AuthToken、AuthorizationHeaderInterceptor、token-based session、提交式登录 |
 | 15 | Unified Error Handling / Session Expired | 已完成 | 未提交 | AppError 统一、ErrorMessageMapper、SessionStatus、SessionExpired、NetworkError→AppError 语义化映射 |
 | 16 | Token Refresh / Authenticator Preparation | 已完成 | 未提交 | AuthRepository.refreshToken()、RefreshTokenUseCase、FakeAuthRepository refresh 实现、AuthModule 绑定 |
+| 17 | CI / GitHub Actions | 已完成 | 未提交 | GitHub Actions workflow, ci-check.sh, check-forbidden-files.sh, JDK 17 Temurin |
 
 ## 模块依赖关系演进
 
@@ -207,8 +208,8 @@ data:content  (Android Library + serialization)  ← 从 Kotlin Library 切换
 - **Stage 14**: Auth Token / Secure Storage、AuthToken 领域模型、core:security 模块、SecureTokenStorage 接口、DataStoreTokenStorage plaintext sample 实现、AuthorizationHeaderInterceptor（未接入 OkHttpClient）、token-based session 推导、LoginViewModel 提交式 token 保存、AppNavViewModel.onLoginSuccess() 移除、不接真实登录接口、不加密、不刷新 token、不修改 Content/Room/Mock API。
 - **Stage 15**: Unified Error Handling / Session Expired、AppError 统一改造（message→String?、新增 Unauthorized/Forbidden/NotFound/Serialization/SessionExpired）、ErrorMessageMapper 默认文案映射、SessionStatus 枚举扩展、SessionExpired AppStartState、NetworkError→AppError 语义化映射、feature 层统一使用 ErrorMessageMapper、不做 refresh token/401 重试/Snackbar Toast。
 - **Stage 16**: Token Refresh / Authenticator Preparation、AuthRepository 新增 refreshToken()、RefreshTokenUseCase、FakeAuthRepository refresh 实现（只接受 sample-refresh-token）、不接入 OkHttp Authenticator、不做 401 自动重试、不新增 UI/UpdateTokenUseCase/跨 domain 组合 UseCase。
+- **Stage 17**: CI / GitHub Actions、单 Job 串行 assembleDebug/test/lintDebug、JDK 17 Temurin、check-forbidden-files.sh 跟踪文件检查、本地+CI 共用脚本、不上传 artifact、不新增三方库。
 
 ## 后续阶段规划（待定）
 
-- Stage 16: 复杂导航参数（Safe Args 等价方案）
-- Stage 17: Hilt 测试替换 + 真实 Auth/Token 接入
+- Stage 18: Hilt 测试替换 + 真实 Auth/Token 接入
