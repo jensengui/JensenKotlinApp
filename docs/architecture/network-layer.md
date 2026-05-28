@@ -251,7 +251,25 @@ class AuthorizationHeaderInterceptor(
 
 **当前状态：已定义并测试，未接入 OkHttpClientFactory。**
 
-不接入原因：DataStore 是异步 Flow 数据源，OkHttp Interceptor 是同步接口，强行通过 `runBlocking` 桥接会阻塞调用线程。后续真实 Auth API 阶段应提供同步 token provider（如内存缓存 + OkHttp Authenticator）后再注册。
+### OkHttp Authenticator 准备（Stage 16）
+
+`AuthRepository.refreshToken()` 和 `RefreshTokenUseCase` 已准备就绪（Stage 16），但未接入 OkHttp 管道。
+
+**不接入原因**：
+- OkHttp `Authenticator` 是同步接口：`authenticate(Route, Response): Request?`
+- `Interceptor` 同样是同步接口
+- DataStore token 读取是异步 Flow
+- 直接 `runBlocking` 桥接会阻塞 OkHttp 线程，可能导致 ANR
+
+**后续接入路径**：
+
+1. 创建 `TokenProvider` 内存缓存，提供同步 `getAccessToken(): String?`
+2. `TokenProvider` 在 `markLoggedIn()` / `refreshToken()` 成功时更新缓存
+3. `AuthorizationHeaderInterceptor` 从 `TokenProvider` 同步读取 token 并注入
+4. OkHttp `Authenticator` 在 401 时调用 `RefreshTokenUseCase`：
+   - 成功 → 更新 `TokenProvider` → 重试原始请求
+   - 失败 → 清 session → 不重试
+5. 在 `OkHttpClientFactory` 中注册 `Interceptor` 和 `Authenticator`
 
 ### 数据日志规则（设计原则）
 

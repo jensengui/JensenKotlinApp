@@ -57,7 +57,7 @@ app/src/main/java/com/example/jensenkotlinapp/di/
 ├── DatabaseModule.kt     ← @Provides JensenDatabase, ContentDao
 ├── SecurityModule.kt     ← @Provides SecureTokenStorage (DataStoreTokenStorage)
 ├── SessionModule.kt      ← @Provides SessionRepository + UseCases (consumes SecureTokenStorage)
-├── AuthModule.kt         ← @Provides AuthRepository, LoginUseCase
+├── AuthModule.kt         ← @Provides AuthRepository, LoginUseCase, RefreshTokenUseCase
 └── ContentModule.kt      ← @Provides ContentRepository + UseCases
 ```
 

@@ -136,10 +136,46 @@ SecurityModule 与 SessionModule 分离：SecurityModule 负责 token 存储实�
 
 `:core:security` 不依赖 Android SDK，是纯 Kotlin 模块。
 
-## 9. 后续升级路径
+## 9. Refresh Token 支持
+
+### 9.1 当前状态（Stage 16）
+
+- `AuthRepository.refreshToken(refreshToken)` — 接口已定义
+- `RefreshTokenUseCase` — blank 校验 + 委托 Repository
+- `FakeAuthRepository` — 接受 `"sample-refresh-token"`，返回 refreshed token
+- 未接入运行时自动刷新（无 OkHttp Authenticator 集成）
+
+### 9.2 Token 刷新链路（未来 Authenticator 阶段）
+
+```
+OkHttp Authenticator (401)
+  → TokenProvider.getAccessToken()  (同步 snapshot)
+  → RefreshTokenUseCase(refreshToken)
+  → 成功 → TokenProvider.updateToken(newToken)
+         → MarkLoggedInUseCase(newToken)
+         → 重试原始请求
+  → 失败 → ClearSessionUseCase()
+         → 跳转登录页
+```
+
+### 9.3 为什么暂不接入 Authenticator
+
+| 问题 | 说明 |
+|------|------|
+| Authenticator 是同步接口 | `authenticate(Route, Response): Request?` |
+| DataStore token 读取是异步 Flow | 无法在同步上下文中直接读取 |
+| runBlocking 不可行 | 会阻塞 OkHttp 网络线程，导致 ANR |
+
+**解决方案**（后续阶段）：
+1. 创建内存 TokenProvider 缓存最新 token
+2. TokenProvider 提供同步 `getAccessToken(): String?`
+3. markLoggedIn / refresh 成功时更新缓存
+4. OkHttp Authenticator 从缓存同步读取
+
+## 10. 后续升级路径
 
 1. **生产级加密存储**：替换 `DataStoreTokenStorage` 为 `KeystoreTokenStorage`（Android Keystore + AES-GCM）
 2. **真实 Auth API**：替换 `FakeAuthRepository` 为 `RemoteAuthRepository`
-3. **401 自动处理**：实现 `Authenticator` + token 刷新拦截器
-4. **AuthorizationHeaderInterceptor 接入**：在 `OkHttpClientFactory` 中注册
-5. **Refresh Token**：实现 token 自动刷新并在 `SessionRepository` 中管理
+3. **TokenProvider 内存缓存**：同步 token snapshot 供 Authenticator 使用
+4. **OkHttp Authenticator 接入**：401 → refresh → 重试 → 失败清 session
+5. **AuthorizationHeaderInterceptor 接入**：在 `OkHttpClientFactory` 中注册
