@@ -8,7 +8,6 @@ import com.example.jensenkotlinapp.domain.content.ContentRepository
 import retrofit2.Retrofit
 
 object ContentDataSourceFactory {
-
     fun createFakeRepository(contentDao: ContentDao): ContentRepository {
         val remote = FakeContentRemoteDataSource(FakeContentMode.Success)
         val local = RoomContentLocalDataSource(contentDao)

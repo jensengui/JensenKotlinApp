@@ -13,7 +13,6 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AuthModule {
-
     @Provides
     @Singleton
     fun provideAuthRepository(): AuthRepository = FakeAuthRepository()
@@ -24,6 +23,5 @@ object AuthModule {
 
     @Provides
     @Singleton
-    fun provideRefreshTokenUseCase(repo: AuthRepository): RefreshTokenUseCase =
-        RefreshTokenUseCase(repo)
+    fun provideRefreshTokenUseCase(repo: AuthRepository): RefreshTokenUseCase = RefreshTokenUseCase(repo)
 }

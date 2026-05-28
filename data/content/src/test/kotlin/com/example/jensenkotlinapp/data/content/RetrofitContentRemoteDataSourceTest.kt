@@ -18,7 +18,6 @@ import org.junit.Before
 import org.junit.Test
 
 class RetrofitContentRemoteDataSourceTest {
-
     private lateinit var mockWebServer: MockWebServer
 
     @Before
@@ -33,117 +32,132 @@ class RetrofitContentRemoteDataSourceTest {
     }
 
     private fun createDataSource(): ContentRemoteDataSource {
-        val retrofit = RetrofitFactory.create(
-            baseUrl = mockWebServer.url("/").toString(),
-        )
+        val retrofit =
+            RetrofitFactory.create(
+                baseUrl = mockWebServer.url("/").toString(),
+            )
         val apiService = retrofit.create(ContentApiService::class.java)
         return RetrofitContentRemoteDataSource(apiService)
     }
 
     @Test
-    fun `getContentList returns Success on 200 with valid JSON`() = runTest {
-        val json = """
-            {
-                "items": [
-                    {"id": "1", "title": "Title", "summary": "Summary", "body": "Body"}
-                ]
-            }
-        """.trimIndent()
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
+    fun `getContentList returns Success on 200 with valid JSON`() =
+        runTest {
+            val json =
+                """
+                {
+                    "items": [
+                        {"id": "1", "title": "Title", "summary": "Summary", "body": "Body"}
+                    ]
+                }
+                """.trimIndent()
+            mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
 
-        val dataSource = createDataSource()
-        val result = dataSource.getContentList(ContentQuery())
+            val dataSource = createDataSource()
+            val result = dataSource.getContentList(ContentQuery())
 
-        assertTrue(result is NetworkResult.Success)
-        val items = (result as NetworkResult.Success).data
-        assertEquals(1, items.size)
-        assertEquals("1", items[0].id)
-        assertEquals("Title", items[0].title)
-    }
-
-    @Test
-    fun `getContentList returns Success with empty list on 200 and empty items`() = runTest {
-        val json = """{"items": []}"""
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
-
-        val dataSource = createDataSource()
-        val result = dataSource.getContentList(ContentQuery())
-
-        assertTrue(result is NetworkResult.Success)
-        val items = (result as NetworkResult.Success).data
-        assertTrue(items.isEmpty())
-    }
+            assertTrue(result is NetworkResult.Success)
+            val items = (result as NetworkResult.Success).data
+            assertEquals(1, items.size)
+            assertEquals("1", items[0].id)
+            assertEquals("Title", items[0].title)
+        }
 
     @Test
-    fun `getContentList returns ServerError on 500`() = runTest {
-        mockWebServer.enqueue(MockResponse().setResponseCode(500))
+    fun `getContentList returns Success with empty list on 200 and empty items`() =
+        runTest {
+            val json = """{"items": []}"""
+            mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
 
-        val dataSource = createDataSource()
-        val result = dataSource.getContentList(ContentQuery())
+            val dataSource = createDataSource()
+            val result = dataSource.getContentList(ContentQuery())
 
-        assertTrue(result is NetworkResult.Error)
-        val error = (result as NetworkResult.Error).error
-        assertTrue(error is NetworkError.ServerError)
-        assertEquals(500, (error as NetworkError.ServerError).code)
-    }
-
-    @Test
-    fun `getContentList returns SerializationError on malformed JSON`() = runTest {
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("not json"))
-
-        val dataSource = createDataSource()
-        val result = dataSource.getContentList(ContentQuery())
-
-        assertTrue(result is NetworkResult.Error)
-        val error = (result as NetworkResult.Error).error
-        assertTrue("Expected SerializationError but got ${error::class.simpleName}", error is NetworkError.SerializationError)
-    }
+            assertTrue(result is NetworkResult.Success)
+            val items = (result as NetworkResult.Success).data
+            assertTrue(items.isEmpty())
+        }
 
     @Test
-    fun `getContentDetail returns Success on 200 with valid JSON`() = runTest {
-        val json = """
-            {
-                "item": {"id": "1", "title": "Title", "summary": "Summary", "body": "Body"}
-            }
-        """.trimIndent()
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
+    fun `getContentList returns ServerError on 500`() =
+        runTest {
+            mockWebServer.enqueue(MockResponse().setResponseCode(500))
 
-        val dataSource = createDataSource()
-        val result = dataSource.getContentDetail("1")
+            val dataSource = createDataSource()
+            val result = dataSource.getContentList(ContentQuery())
 
-        assertTrue(result is NetworkResult.Success)
-        val item = (result as NetworkResult.Success).data
-        assertEquals("1", item.id)
-        assertEquals("Title", item.title)
-    }
+            assertTrue(result is NetworkResult.Error)
+            val error = (result as NetworkResult.Error).error
+            assertTrue(error is NetworkError.ServerError)
+            assertEquals(500, (error as NetworkError.ServerError).code)
+        }
 
     @Test
-    fun `getContentDetail returns NotFound on 404`() = runTest {
-        mockWebServer.enqueue(MockResponse().setResponseCode(404))
+    fun `getContentList returns SerializationError on malformed JSON`() =
+        runTest {
+            mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("not json"))
 
-        val dataSource = createDataSource()
-        val result = dataSource.getContentDetail("non_existent")
+            val dataSource = createDataSource()
+            val result = dataSource.getContentList(ContentQuery())
 
-        assertTrue(result is NetworkResult.Error)
-        val error = (result as NetworkResult.Error).error
-        assertTrue("Expected NotFound but got ${error::class.simpleName}", error is NetworkError.NotFound)
-    }
+            assertTrue(result is NetworkResult.Error)
+            val error = (result as NetworkResult.Error).error
+            assertTrue(
+                "Expected SerializationError but got ${error::class.simpleName}",
+                error is NetworkError.SerializationError,
+            )
+        }
 
     @Test
-    fun `getContentDetail returns SerializationError on malformed JSON`() = runTest {
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("{broken"))
+    fun `getContentDetail returns Success on 200 with valid JSON`() =
+        runTest {
+            val json =
+                """
+                {
+                    "item": {"id": "1", "title": "Title", "summary": "Summary", "body": "Body"}
+                }
+                """.trimIndent()
+            mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
 
-        val dataSource = createDataSource()
-        val result = dataSource.getContentDetail("1")
+            val dataSource = createDataSource()
+            val result = dataSource.getContentDetail("1")
 
-        assertTrue(result is NetworkResult.Error)
-        val error = (result as NetworkResult.Error).error
-        assertTrue("Expected SerializationError but got ${error::class.simpleName}", error is NetworkError.SerializationError)
-    }
+            assertTrue(result is NetworkResult.Success)
+            val item = (result as NetworkResult.Success).data
+            assertEquals("1", item.id)
+            assertEquals("Title", item.title)
+        }
+
+    @Test
+    fun `getContentDetail returns NotFound on 404`() =
+        runTest {
+            mockWebServer.enqueue(MockResponse().setResponseCode(404))
+
+            val dataSource = createDataSource()
+            val result = dataSource.getContentDetail("non_existent")
+
+            assertTrue(result is NetworkResult.Error)
+            val error = (result as NetworkResult.Error).error
+            assertTrue("Expected NotFound but got ${error::class.simpleName}", error is NetworkError.NotFound)
+        }
+
+    @Test
+    fun `getContentDetail returns SerializationError on malformed JSON`() =
+        runTest {
+            mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody("{broken"))
+
+            val dataSource = createDataSource()
+            val result = dataSource.getContentDetail("1")
+
+            assertTrue(result is NetworkResult.Error)
+            val error = (result as NetworkResult.Error).error
+            assertTrue(
+                "Expected SerializationError but got ${error::class.simpleName}",
+                error is NetworkError.SerializationError,
+            )
+        }
 }
 
 class RetrofitContentRepositoryIntegrationTest {
-
     private lateinit var mockWebServer: MockWebServer
 
     @Before
@@ -158,43 +172,47 @@ class RetrofitContentRepositoryIntegrationTest {
     }
 
     private fun createRepository(): ContentRepositoryImpl {
-        val retrofit = RetrofitFactory.create(
-            baseUrl = mockWebServer.url("/").toString(),
-        )
+        val retrofit =
+            RetrofitFactory.create(
+                baseUrl = mockWebServer.url("/").toString(),
+            )
         val apiService = retrofit.create(ContentApiService::class.java)
         val remoteDataSource = RetrofitContentRemoteDataSource(apiService)
         return ContentRepositoryImpl(remoteDataSource, FakeContentLocalDataSource())
     }
 
     @Test
-    fun `repository returns AppResult Success with Retrofit data source`() = runTest {
-        val json = """
-            {
-                "items": [
-                    {"id": "1", "title": "T", "summary": "S", "body": "B"}
-                ]
-            }
-        """.trimIndent()
-        mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
+    fun `repository returns AppResult Success with Retrofit data source`() =
+        runTest {
+            val json =
+                """
+                {
+                    "items": [
+                        {"id": "1", "title": "T", "summary": "S", "body": "B"}
+                    ]
+                }
+                """.trimIndent()
+            mockWebServer.enqueue(MockResponse().setResponseCode(200).setBody(json))
 
-        val repo = createRepository()
-        val result = repo.getContentList(ContentQuery())
+            val repo = createRepository()
+            val result = repo.getContentList(ContentQuery())
 
-        assertTrue(result is AppResult.Success)
-        val page = (result as AppResult.Success).data
-        assertEquals(1, page.items.size)
-        assertEquals("T", page.items[0].title)
-    }
+            assertTrue(result is AppResult.Success)
+            val page = (result as AppResult.Success).data
+            assertEquals(1, page.items.size)
+            assertEquals("T", page.items[0].title)
+        }
 
     @Test
-    fun `repository returns AppResult Error with Retrofit data source on 404`() = runTest {
-        mockWebServer.enqueue(MockResponse().setResponseCode(404))
+    fun `repository returns AppResult Error with Retrofit data source on 404`() =
+        runTest {
+            mockWebServer.enqueue(MockResponse().setResponseCode(404))
 
-        val repo = createRepository()
-        val result = repo.getContentDetail("missing")
+            val repo = createRepository()
+            val result = repo.getContentDetail("missing")
 
-        assertTrue(result is AppResult.Error)
-        val error = (result as AppResult.Error).error
-        assertTrue("Expected AppError.NotFound but got ${error::class.simpleName}", error is AppError.NotFound)
-    }
+            assertTrue(result is AppResult.Error)
+            val error = (result as AppResult.Error).error
+            assertTrue("Expected AppError.NotFound but got ${error::class.simpleName}", error is AppError.NotFound)
+        }
 }

@@ -1,7 +1,6 @@
 package com.example.jensenkotlinapp.core.network
 
 import com.example.jensenkotlinapp.core.network.interceptor.SensitiveHeaderInterceptor
-import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.mockwebserver.MockResponse
@@ -13,7 +12,6 @@ import org.junit.Before
 import org.junit.Test
 
 class SensitiveHeaderInterceptorTest {
-
     private val mockWebServer = MockWebServer()
 
     @Before
@@ -30,14 +28,18 @@ class SensitiveHeaderInterceptorTest {
     fun `Cookie header is removed from outgoing request`() {
         mockWebServer.enqueue(MockResponse().setResponseCode(200))
 
-        val client = OkHttpClient.Builder()
-            .addInterceptor(SensitiveHeaderInterceptor())
-            .build()
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(SensitiveHeaderInterceptor())
+                .build()
 
-        val request = Request.Builder()
-            .url(mockWebServer.url("/test"))
-            .header("Cookie", "session=abc123")
-            .build()
+        val request =
+            Request
+                .Builder()
+                .url(mockWebServer.url("/test"))
+                .header("Cookie", "session=abc123")
+                .build()
 
         client.newCall(request).execute().close()
 
@@ -49,14 +51,18 @@ class SensitiveHeaderInterceptorTest {
     fun `Set-Cookie header is removed from outgoing request`() {
         mockWebServer.enqueue(MockResponse().setResponseCode(200))
 
-        val client = OkHttpClient.Builder()
-            .addInterceptor(SensitiveHeaderInterceptor())
-            .build()
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(SensitiveHeaderInterceptor())
+                .build()
 
-        val request = Request.Builder()
-            .url(mockWebServer.url("/test"))
-            .header("Set-Cookie", "session=abc123")
-            .build()
+        val request =
+            Request
+                .Builder()
+                .url(mockWebServer.url("/test"))
+                .header("Set-Cookie", "session=abc123")
+                .build()
 
         client.newCall(request).execute().close()
 
@@ -68,15 +74,19 @@ class SensitiveHeaderInterceptorTest {
     fun `normal headers pass through`() {
         mockWebServer.enqueue(MockResponse().setResponseCode(200))
 
-        val client = OkHttpClient.Builder()
-            .addInterceptor(SensitiveHeaderInterceptor())
-            .build()
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(SensitiveHeaderInterceptor())
+                .build()
 
-        val request = Request.Builder()
-            .url(mockWebServer.url("/test"))
-            .header("Accept", "application/json")
-            .header("Content-Type", "application/json")
-            .build()
+        val request =
+            Request
+                .Builder()
+                .url(mockWebServer.url("/test"))
+                .header("Accept", "application/json")
+                .header("Content-Type", "application/json")
+                .build()
 
         client.newCall(request).execute().close()
 
@@ -89,14 +99,18 @@ class SensitiveHeaderInterceptorTest {
     fun `Authorization header passes through`() {
         mockWebServer.enqueue(MockResponse().setResponseCode(200))
 
-        val client = OkHttpClient.Builder()
-            .addInterceptor(SensitiveHeaderInterceptor())
-            .build()
+        val client =
+            OkHttpClient
+                .Builder()
+                .addInterceptor(SensitiveHeaderInterceptor())
+                .build()
 
-        val request = Request.Builder()
-            .url(mockWebServer.url("/test"))
-            .header("Authorization", "Bearer some-token")
-            .build()
+        val request =
+            Request
+                .Builder()
+                .url(mockWebServer.url("/test"))
+                .header("Authorization", "Bearer some-token")
+                .build()
 
         client.newCall(request).execute().close()
 
@@ -109,9 +123,10 @@ class SensitiveHeaderInterceptorTest {
         val client = OkHttpClientFactory.create()
         // Verify the client is built without error
         // The interceptor is tested via the delegation chain
-        val hasSensitiveInterceptor = client.interceptors.any {
-            it is SensitiveHeaderInterceptor
-        }
+        val hasSensitiveInterceptor =
+            client.interceptors.any {
+                it is SensitiveHeaderInterceptor
+            }
         assertEquals(true, hasSensitiveInterceptor)
     }
 }

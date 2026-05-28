@@ -24,10 +24,11 @@ fun ContentDetailScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val title = when (val state = uiState) {
-        is ContentDetailUiState.Success -> state.item.title
-        else -> "内容详情"
-    }
+    val title =
+        when (val state = uiState) {
+            is ContentDetailUiState.Success -> state.item.title
+            else -> "内容详情"
+        }
 
     JensenScaffold(
         title = title,
@@ -44,10 +45,11 @@ fun ContentDetailScreen(
 
             is ContentDetailUiState.Success -> {
                 Column(
-                    modifier = Modifier
-                        .padding(paddingValues)
-                        .verticalScroll(rememberScrollState())
-                        .padding(JensenDimens.contentPadding),
+                    modifier =
+                        Modifier
+                            .padding(paddingValues)
+                            .verticalScroll(rememberScrollState())
+                            .padding(JensenDimens.contentPadding),
                 ) {
                     Text(
                         text = state.item.title,
@@ -83,13 +85,15 @@ fun ContentDetailScreen(
 private fun ContentDetailScreenPreview() {
     JensenKotlinAppTheme {
         ContentDetailScreen(
-            uiState = ContentDetailUiState.Success(
-                item = ContentDetailUiModel(
-                    title = "Android 架构概览",
-                    summary = "Jetpack 推荐架构指南",
-                    body = "Android Jetpack 提供了一系列库和工具来帮助开发者构建健壮的应用程序。",
+            uiState =
+                ContentDetailUiState.Success(
+                    item =
+                        ContentDetailUiModel(
+                            title = "Android 架构概览",
+                            summary = "Jetpack 推荐架构指南",
+                            body = "Android Jetpack 提供了一系列库和工具来帮助开发者构建健壮的应用程序。",
+                        ),
                 ),
-            ),
             onAction = {},
             onBack = {},
         )

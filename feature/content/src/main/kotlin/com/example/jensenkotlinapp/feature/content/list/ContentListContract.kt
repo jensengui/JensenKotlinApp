@@ -20,14 +20,26 @@ data class ContentListItemUiModel(
 
 sealed class ContentListUiAction {
     data object LoadInitial : ContentListUiAction()
+
     data object Refresh : ContentListUiAction()
-    data class SearchKeywordChanged(val keyword: String) : ContentListUiAction()
+
+    data class SearchKeywordChanged(
+        val keyword: String,
+    ) : ContentListUiAction()
+
     data object SearchSubmitted : ContentListUiAction()
+
     data object LoadMore : ContentListUiAction()
-    data class ItemClicked(val id: String) : ContentListUiAction()
+
+    data class ItemClicked(
+        val id: String,
+    ) : ContentListUiAction()
+
     data object RetryClicked : ContentListUiAction()
 }
 
 sealed class ContentListUiEffect {
-    data class NavigateToDetail(val id: String) : ContentListUiEffect()
+    data class NavigateToDetail(
+        val id: String,
+    ) : ContentListUiEffect()
 }

@@ -25,16 +25,18 @@ import okhttp3.Response
 class AuthorizationHeaderInterceptor(
     private val tokenProvider: () -> String?,
 ) : Interceptor {
-
     override fun intercept(chain: Interceptor.Chain): Response {
         val token = tokenProvider()
-        val request = if (token.isNullOrBlank()) {
-            chain.request()
-        } else {
-            chain.request().newBuilder()
-                .header("Authorization", "Bearer $token")
-                .build()
-        }
+        val request =
+            if (token.isNullOrBlank()) {
+                chain.request()
+            } else {
+                chain
+                    .request()
+                    .newBuilder()
+                    .header("Authorization", "Bearer $token")
+                    .build()
+            }
         return chain.proceed(request)
     }
 }

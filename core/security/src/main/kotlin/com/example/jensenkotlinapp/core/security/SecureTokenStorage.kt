@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.Flow
  */
 interface SecureTokenStorage {
     fun observeToken(): Flow<AuthToken?>
+
     suspend fun saveToken(token: AuthToken)
+
     suspend fun clearToken()
 }

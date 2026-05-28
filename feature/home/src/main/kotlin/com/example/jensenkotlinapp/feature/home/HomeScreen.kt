@@ -29,9 +29,10 @@ fun HomeScreen(
         modifier = modifier,
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .padding(paddingValues)
-                .padding(horizontal = JensenDimens.screenHorizontalPadding),
+            modifier =
+                Modifier
+                    .padding(paddingValues)
+                    .padding(horizontal = JensenDimens.screenHorizontalPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {

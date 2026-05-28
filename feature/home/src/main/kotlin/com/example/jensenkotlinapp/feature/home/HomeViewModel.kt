@@ -14,32 +14,33 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor() : ViewModel() {
+class HomeViewModel
+    @Inject
+    constructor() : ViewModel() {
+        private val _uiState = MutableStateFlow(HomeUiState())
+        val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
-    private val _uiState = MutableStateFlow(HomeUiState())
-    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+        private val _effect = Channel<HomeUiEffect>(Channel.BUFFERED)
+        val effect: Flow<HomeUiEffect> = _effect.receiveAsFlow()
 
-    private val _effect = Channel<HomeUiEffect>(Channel.BUFFERED)
-    val effect: Flow<HomeUiEffect> = _effect.receiveAsFlow()
+        fun onAction(action: HomeUiAction) {
+            when (action) {
+                is HomeUiAction.LogoutClicked -> logout()
+                is HomeUiAction.OpenContentClicked -> openContent()
+            }
+        }
 
-    fun onAction(action: HomeUiAction) {
-        when (action) {
-            is HomeUiAction.LogoutClicked -> logout()
-            is HomeUiAction.OpenContentClicked -> openContent()
+        private fun logout() {
+            viewModelScope.launch {
+                AppLog.i("User requested logout")
+                _effect.send(HomeUiEffect.Logout)
+            }
+        }
+
+        private fun openContent() {
+            viewModelScope.launch {
+                AppLog.i("User requested open content list")
+                _effect.send(HomeUiEffect.OpenContent)
+            }
         }
     }
-
-    private fun logout() {
-        viewModelScope.launch {
-            AppLog.i("User requested logout")
-            _effect.send(HomeUiEffect.Logout)
-        }
-    }
-
-    private fun openContent() {
-        viewModelScope.launch {
-            AppLog.i("User requested open content list")
-            _effect.send(HomeUiEffect.OpenContent)
-        }
-    }
-}

@@ -20,6 +20,4 @@ import com.example.jensenkotlinapp.core.logging.BuildConfig.DEBUG
  */
 object AppLog : AppLogger by createLogger()
 
-private fun createLogger(): AppLogger {
-    return if (DEBUG) AndroidAppLogger() else NoOpLogger()
-}
+private fun createLogger(): AppLogger = if (DEBUG) AndroidAppLogger() else NoOpLogger()

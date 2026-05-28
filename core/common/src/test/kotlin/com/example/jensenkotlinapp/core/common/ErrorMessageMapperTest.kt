@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ErrorMessageMapperTest {
-
     @Test
     fun `Network maps to default message`() {
         val message = ErrorMessageMapper.toUserMessage(AppError.Network())
@@ -67,9 +66,10 @@ class ErrorMessageMapperTest {
 
     @Test
     fun `custom message has priority over default`() {
-        val message = ErrorMessageMapper.toUserMessage(
-            AppError.Business(message = "自定义错误信息"),
-        )
+        val message =
+            ErrorMessageMapper.toUserMessage(
+                AppError.Business(message = "自定义错误信息"),
+            )
         assertEquals("自定义错误信息", message)
     }
 }

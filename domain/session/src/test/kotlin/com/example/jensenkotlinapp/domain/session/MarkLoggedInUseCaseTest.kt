@@ -8,7 +8,6 @@ import org.junit.Before
 import org.junit.Test
 
 class MarkLoggedInUseCaseTest {
-
     private lateinit var repository: FakeSessionRepository
     private lateinit var useCase: MarkLoggedInUseCase
 
@@ -19,8 +18,9 @@ class MarkLoggedInUseCaseTest {
     }
 
     @Test
-    fun `invoke marks session as logged in with token`() = runTest {
-        useCase(AuthToken("access", "refresh", 2000000000000L))
-        assertTrue(repository.observeSession().first().isLoggedIn)
-    }
+    fun `invoke marks session as logged in with token`() =
+        runTest {
+            useCase(AuthToken("access", "refresh", 2000000000000L))
+            assertTrue(repository.observeSession().first().isLoggedIn)
+        }
 }

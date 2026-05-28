@@ -23,7 +23,7 @@
 | Concurrency | Kotlin Coroutines + Flow | 1.9.0 |
 | Build | Gradle Kotlin DSL + Convention Plugins + Version Catalog | AGP 9.2.1 |
 | CI | GitHub Actions | — |
-| Quality | Unit tests (276+), Lint, R8 release build | — |
+| Quality | ktlint, Unit tests (276+), Lint, R8 release build | — |
 
 > Security：SecureTokenStorage 接口 + DataStore-backed sample implementation（非生产级加密存储）。
 
@@ -186,6 +186,12 @@ flowchart TB
 
 # Release 构建（含 R8 + 资源压缩）
 ./gradlew assembleRelease
+
+# 代码风格检查
+./gradlew ktlintCheck
+
+# 自动格式化（本地使用）
+./gradlew ktlintFormat
 ```
 
 ### 在 Android Studio 中运行
@@ -216,6 +222,8 @@ GitHub Actions 工作流在每次 push/PR 到 `main` 分支时自动执行：
 ```
 check-forbidden-files.sh    # 检查是否提交了禁止文件
   ↓
+quality-check.sh            # ktlint 代码风格检查
+  ↓
 ci-check.sh                 # assembleDebug + test + lintDebug
   ↓
 release-check.sh            # assembleRelease（R8 + shrinkResources）
@@ -225,9 +233,12 @@ release-check.sh            # assembleRelease（R8 + shrinkResources）
 
 ```bash
 ./scripts/check-forbidden-files.sh
+./scripts/quality-check.sh
 ./scripts/ci-check.sh
 ./scripts/release-check.sh
 ```
+
+使用 `./scripts/quality-format.sh` 可自动修复格式问题（CI 不执行 format）。
 
 ## Mock Server
 

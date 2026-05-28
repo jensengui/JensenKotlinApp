@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ContentRemoteModeTest {
-
     @Test
     fun `from fake returns Fake`() {
         assertEquals(ContentRemoteMode.Fake, ContentRemoteMode.from("fake"))

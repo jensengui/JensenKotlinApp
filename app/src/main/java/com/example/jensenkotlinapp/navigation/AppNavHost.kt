@@ -15,13 +15,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.jensenkotlinapp.core.logging.AppLog
 import com.example.jensenkotlinapp.core.navigation.AppRoute
 import com.example.jensenkotlinapp.feature.content.detail.ContentDetailRoute
 import com.example.jensenkotlinapp.feature.content.list.ContentListRoute
 import com.example.jensenkotlinapp.feature.home.HomeRoute
 import com.example.jensenkotlinapp.feature.login.LoginRoute
-import kotlinx.coroutines.launch
 
 @Composable
 fun AppNavHost() {
@@ -101,9 +99,10 @@ private fun AppNavHostContent(
 
         composable(
             route = AppRoute.ContentDetail.route,
-            arguments = listOf(
-                navArgument(AppRoute.ContentDetail.ARG_CONTENT_ID) { type = NavType.StringType },
-            ),
+            arguments =
+                listOf(
+                    navArgument(AppRoute.ContentDetail.ARG_CONTENT_ID) { type = NavType.StringType },
+                ),
         ) {
             ContentDetailRoute(
                 onBack = { navController.popBackStack() },

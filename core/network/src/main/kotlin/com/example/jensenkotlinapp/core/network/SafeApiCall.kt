@@ -1,12 +1,12 @@
 package com.example.jensenkotlinapp.core.network
 
-import java.io.IOException
-import java.net.SocketTimeoutException
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
+import java.io.IOException
+import java.net.SocketTimeoutException
 
-suspend inline fun <T> safeApiCall(crossinline call: suspend () -> T): NetworkResult<T> {
-    return try {
+suspend inline fun <T> safeApiCall(crossinline call: suspend () -> T): NetworkResult<T> =
+    try {
         NetworkResult.Success(call())
     } catch (e: SocketTimeoutException) {
         NetworkResult.Error(NetworkError.Timeout(message = e.message ?: "请求超时"))
@@ -23,15 +23,16 @@ suspend inline fun <T> safeApiCall(crossinline call: suspend () -> T): NetworkRe
     } catch (e: Exception) {
         NetworkResult.Error(NetworkError.Unknown(message = e.message ?: "未知错误"))
     }
-}
 
 @PublishedApi
-internal fun mapHttpCode(code: Int, message: String): NetworkError {
-    return when (code) {
+internal fun mapHttpCode(
+    code: Int,
+    message: String,
+): NetworkError =
+    when (code) {
         401 -> NetworkError.Unauthorized(message = message)
         403 -> NetworkError.Forbidden(message = message)
         404 -> NetworkError.NotFound(message = message)
         in 500..599 -> NetworkError.ServerError(code = code, message = message)
         else -> NetworkError.Unknown(message = message)
     }
-}

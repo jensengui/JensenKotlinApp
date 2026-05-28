@@ -16,9 +16,8 @@ internal class ContentRepositoryImpl(
     private val localDataSource: ContentLocalDataSource,
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : ContentRepository {
-
-    override suspend fun getContentList(query: ContentQuery): AppResult<ContentPage> {
-        return when (val remoteResult = remoteDataSource.getContentList(query)) {
+    override suspend fun getContentList(query: ContentQuery): AppResult<ContentPage> =
+        when (val remoteResult = remoteDataSource.getContentList(query)) {
             is NetworkResult.Success -> {
                 val pageItems = remoteResult.data.take(query.pageSize)
                 val hasMore = remoteResult.data.size > query.pageSize
@@ -36,11 +35,12 @@ internal class ContentRepositoryImpl(
             is NetworkResult.Error -> {
                 val keyword = query.keyword.trim()
                 val offset = (query.page - 1) * query.pageSize
-                val cached = localDataSource.getContentList(
-                    keyword = keyword,
-                    limit = query.pageSize + 1,
-                    offset = offset,
-                )
+                val cached =
+                    localDataSource.getContentList(
+                        keyword = keyword,
+                        limit = query.pageSize + 1,
+                        offset = offset,
+                    )
                 if (cached.isNotEmpty()) {
                     val hasMore = cached.size > query.pageSize
                     val pageItems = cached.take(query.pageSize)
@@ -57,10 +57,9 @@ internal class ContentRepositoryImpl(
                 }
             }
         }
-    }
 
-    override suspend fun getContentDetail(id: String): AppResult<ContentItem> {
-        return when (val remoteResult = remoteDataSource.getContentDetail(id)) {
+    override suspend fun getContentDetail(id: String): AppResult<ContentItem> =
+        when (val remoteResult = remoteDataSource.getContentDetail(id)) {
             is NetworkResult.Success -> {
                 localDataSource.upsertContent(remoteResult.data.toEntity(updatedAt = clock()))
                 AppResult.Success(remoteResult.data.toDomain())
@@ -74,5 +73,4 @@ internal class ContentRepositoryImpl(
                 }
             }
         }
-    }
 }

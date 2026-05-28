@@ -16,5 +16,7 @@ interface TestApiService {
     suspend fun getTest(): TestResponse
 
     @POST("test")
-    suspend fun postTest(@Body body: TestResponse): TestResponse
+    suspend fun postTest(
+        @Body body: TestResponse,
+    ): TestResponse
 }

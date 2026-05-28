@@ -12,28 +12,29 @@ class SessionRepositoryImpl(
     private val tokenStorage: SecureTokenStorage,
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : SessionRepository {
-
-    override fun observeSession(): Flow<SessionState> {
-        return tokenStorage.observeToken().map { token ->
+    override fun observeSession(): Flow<SessionState> =
+        tokenStorage.observeToken().map { token ->
             when {
-                token == null -> SessionState(
-                    isLoggedIn = false,
-                    hasValidToken = false,
-                    status = SessionStatus.LoggedOut,
-                )
-                token.expiresAtEpochMillis <= clock() -> SessionState(
-                    isLoggedIn = false,
-                    hasValidToken = false,
-                    status = SessionStatus.Expired,
-                )
-                else -> SessionState(
-                    isLoggedIn = true,
-                    hasValidToken = true,
-                    status = SessionStatus.LoggedIn,
-                )
+                token == null ->
+                    SessionState(
+                        isLoggedIn = false,
+                        hasValidToken = false,
+                        status = SessionStatus.LoggedOut,
+                    )
+                token.expiresAtEpochMillis <= clock() ->
+                    SessionState(
+                        isLoggedIn = false,
+                        hasValidToken = false,
+                        status = SessionStatus.Expired,
+                    )
+                else ->
+                    SessionState(
+                        isLoggedIn = true,
+                        hasValidToken = true,
+                        status = SessionStatus.LoggedIn,
+                    )
             }
         }
-    }
 
     override suspend fun markLoggedIn(token: AuthToken) {
         tokenStorage.saveToken(token)

@@ -22,9 +22,10 @@ fun JensenCard(
     Card(
         shape = JensenShapes.cardShape,
         elevation = CardDefaults.cardElevation(defaultElevation = JensenDimens.cardElevation),
-        modifier = modifier.then(
-            if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
-        ),
+        modifier =
+            modifier.then(
+                if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+            ),
     ) {
         Column(modifier = Modifier.padding(JensenDimens.contentPadding)) {
             content()

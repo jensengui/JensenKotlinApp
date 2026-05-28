@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NetworkErrorTest {
-
     @Test
     fun `mapHttpCode 401 returns Unauthorized`() {
         val error = mapHttpCode(401, "Unauthorized")
@@ -47,16 +46,17 @@ class NetworkErrorTest {
 
     @Test
     fun `NetworkError subclasses carry message`() {
-        val errors: List<NetworkError> = listOf(
-            NetworkError.NetworkUnavailable("no network"),
-            NetworkError.Timeout("timeout"),
-            NetworkError.Unauthorized("auth failed"),
-            NetworkError.Forbidden("forbidden"),
-            NetworkError.NotFound("not found"),
-            NetworkError.ServerError(500, "server error"),
-            NetworkError.SerializationError("bad json"),
-            NetworkError.Unknown("unknown"),
-        )
+        val errors: List<NetworkError> =
+            listOf(
+                NetworkError.NetworkUnavailable("no network"),
+                NetworkError.Timeout("timeout"),
+                NetworkError.Unauthorized("auth failed"),
+                NetworkError.Forbidden("forbidden"),
+                NetworkError.NotFound("not found"),
+                NetworkError.ServerError(500, "server error"),
+                NetworkError.SerializationError("bad json"),
+                NetworkError.Unknown("unknown"),
+            )
         errors.forEach { error ->
             assertTrue(error.message.isNotBlank())
         }

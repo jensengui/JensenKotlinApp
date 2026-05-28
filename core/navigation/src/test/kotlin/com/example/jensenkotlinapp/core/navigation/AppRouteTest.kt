@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AppRouteTest {
-
     @Test
     fun `login route is login`() {
         assertEquals("login", AppRoute.Login.route)

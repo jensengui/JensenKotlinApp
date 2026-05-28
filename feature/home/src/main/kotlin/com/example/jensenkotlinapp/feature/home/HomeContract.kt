@@ -7,10 +7,12 @@ data class HomeUiState(
 
 sealed class HomeUiAction {
     object LogoutClicked : HomeUiAction()
+
     object OpenContentClicked : HomeUiAction()
 }
 
 sealed class HomeUiEffect {
     object Logout : HomeUiEffect()
+
     object OpenContent : HomeUiEffect()
 }

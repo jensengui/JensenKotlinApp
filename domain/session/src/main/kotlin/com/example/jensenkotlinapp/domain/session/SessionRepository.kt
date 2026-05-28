@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface SessionRepository {
     fun observeSession(): Flow<SessionState>
+
     suspend fun markLoggedIn(token: AuthToken)
+
     suspend fun clearSession()
 }
