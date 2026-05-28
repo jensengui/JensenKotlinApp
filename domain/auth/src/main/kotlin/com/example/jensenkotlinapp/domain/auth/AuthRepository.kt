@@ -1,6 +1,7 @@
 package com.example.jensenkotlinapp.domain.auth
 
 import com.example.jensenkotlinapp.core.common.AppResult
+import com.example.jensenkotlinapp.core.model.AuthToken
 
 /**
  * Repository interface for authentication operations.
@@ -10,4 +11,6 @@ import com.example.jensenkotlinapp.core.common.AppResult
  */
 interface AuthRepository {
     suspend fun login(phoneNumber: String, password: String): AppResult<LoginResult>
+
+    suspend fun refreshToken(refreshToken: String): AppResult<AuthToken>
 }
