@@ -29,6 +29,7 @@
 | 19 | README / Architecture Portfolio Packaging | 已完成 | 未提交 | README.md, project-overview.md, portfolio-guide.md, 项目展示包装 |
 | 20 | Static Analysis / Code Quality | 已完成 | 未提交 | ktlint 14.2.0, quality-check.sh, quality-format.sh, .editorconfig |
 | 21 | Architecture Boundary Check | 已完成 | 未提交 | check-architecture-boundaries.sh, 9 条架构规则, CI 架构门禁 |
+| 22 | GitHub Public Release Polish | 已完成 | 未提交 | public-release-checklist.md, project-tradeoffs.md, 文档公开化调整 |
 
 ## 模块依赖关系演进
 
@@ -217,7 +218,8 @@ data:content  (Android Library + serialization)  ← 从 Kotlin Library 切换
 - **Stage 19**: README / Architecture Portfolio Packaging、README.md 项目入口、project-overview.md 架构全景、portfolio-guide.md 面试讲解、文档包装不修改代码、不夸大项目能力。
 - **Stage 20**: Static Analysis / Code Quality、ktlint 14.2.0、ktlintCheck/ktlintFormat、quality-check.sh/quality-format.sh、.editorconfig 代码风格配置、CI 加入 ktlintCheck、暂不引入 detekt、不修改业务逻辑。
 - **Stage 21**: Architecture Boundary Check、9 条架构规则、check-architecture-boundaries.sh、纯 bash+grep 零依赖、CI 加入架构门禁、不修改业务逻辑/不引入新依赖。
+- **Stage 22**: GitHub Public Release Polish、公开前检查清单、工程取舍文档、portfolio 语气公开化、纯文档整理不修改代码/CI/Gradle。
 
 ## 后续阶段规划（待定）
 
-- Stage 22: Hilt 测试替换 + 真实 Auth/Token 接入
+- Stage 23：可选后续方向，根据测试、演示素材或真实接口准备情况再决定

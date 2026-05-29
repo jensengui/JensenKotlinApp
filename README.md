@@ -301,6 +301,15 @@ Mock API 合约详见 [`docs/api/content-api.md`](docs/api/content-api.md)。
 | [ci.md](docs/architecture/ci.md) | CI 架构：GitHub Actions / 本地脚本 |
 | [boundary-rules.md](docs/architecture/boundary-rules.md) | 架构边界规则：9 条规则 / 自动化检查 |
 
+## 项目文档
+
+| 文档 | 说明 |
+|------|------|
+| [portfolio-guide.md](docs/project/portfolio-guide.md) | 架构亮点与演示指南 |
+| [project-tradeoffs.md](docs/architecture/project-tradeoffs.md) | 10 个关键工程取舍的决策记录 |
+| [public-release-checklist.md](docs/project/public-release-checklist.md) | 公开前检查清单 |
+| [stage-index](docs/stages/00-stage-index.md) | 22 个阶段演进索引 |
+
 ## License
 
 暂无（后续补充）。
