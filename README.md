@@ -23,7 +23,7 @@
 | Concurrency | Kotlin Coroutines + Flow | 1.9.0 |
 | Build | Gradle Kotlin DSL + Convention Plugins + Version Catalog | AGP 9.2.1 |
 | CI | GitHub Actions | — |
-| Quality | ktlint, Unit tests (276+), Lint, R8 release build | — |
+| Quality | ktlint, architecture boundary check, Unit tests (276+), Lint, R8 release build | — |
 
 > Security：SecureTokenStorage 接口 + DataStore-backed sample implementation（非生产级加密存储）。
 
@@ -161,7 +161,7 @@ flowchart TB
 | 离线缓存策略 | remote success → write cache，remote error → fallback cache |
 | 安全抽象 | SecureTokenStorage 接口，可替换加密实现 |
 | 手动 DI → Hilt 演进 | Stage 02–10 手动 DI，Stage 11 迁移 Hilt，演进路径清晰可见 |
-| CI 质量门禁 | 禁止文件检查 → debug 编译 / 测试 / lint → R8 release 构建 |
+| CI 质量门禁 | 禁止文件 → 架构边界 → ktlint → 编译/测试/lint → R8 release |
 | 本地 Mock Server | 零依赖 Python 标准库 http.server，可独立运行 |
 
 ## 构建与运行
@@ -220,19 +220,22 @@ flowchart TB
 GitHub Actions 工作流在每次 push/PR 到 `main` 分支时自动执行：
 
 ```
-check-forbidden-files.sh    # 检查是否提交了禁止文件
+check-forbidden-files.sh            # 检查是否提交了禁止文件
   ↓
-quality-check.sh            # ktlint 代码风格检查
+check-architecture-boundaries.sh    # 架构边界检查（9 条规则）
   ↓
-ci-check.sh                 # assembleDebug + test + lintDebug
+quality-check.sh                    # ktlint 代码风格检查
   ↓
-release-check.sh            # assembleRelease（R8 + shrinkResources）
+ci-check.sh                         # assembleDebug + test + lintDebug
+  ↓
+release-check.sh                    # assembleRelease（R8 + shrinkResources）
 ```
 
 本地亦可直接运行这些脚本：
 
 ```bash
 ./scripts/check-forbidden-files.sh
+./scripts/check-architecture-boundaries.sh
 ./scripts/quality-check.sh
 ./scripts/ci-check.sh
 ./scripts/release-check.sh
@@ -296,6 +299,7 @@ Mock API 合约详见 [`docs/api/content-api.md`](docs/api/content-api.md)。
 | [security.md](docs/architecture/security.md) | 安全：SecureTokenStorage / Authorization Header |
 | [release-build.md](docs/architecture/release-build.md) | Release 构建：R8 / ProGuard / shrinkResources |
 | [ci.md](docs/architecture/ci.md) | CI 架构：GitHub Actions / 本地脚本 |
+| [boundary-rules.md](docs/architecture/boundary-rules.md) | 架构边界规则：9 条规则 / 自动化检查 |
 
 ## License
 
