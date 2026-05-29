@@ -32,3 +32,6 @@ keystore.properties
 .env.*
 google-services.json
 agconnect-services.json
+
+# AI tools
+/AGENTS.md
