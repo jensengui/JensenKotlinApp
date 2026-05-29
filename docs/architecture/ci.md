@@ -12,6 +12,8 @@ push / PR → main
   ├── JDK 17 Temurin
   ├── Gradle setup (cached)
   ├── check-forbidden-files.sh
+  ├── check-architecture-boundaries.sh
+  │    └── 9 architecture rules
   ├── quality-check.sh
   │    └── ktlintCheck
   ├── ci-check.sh
@@ -61,12 +63,13 @@ build (ubuntu-latest, 30min)
   ├── Checkout
   ├── Setup JDK 17
   ├── Setup Gradle
-  ├── check-forbidden-files.sh    (~1s)
-  ├── quality-check.sh            (ktlintCheck)
-  ├── assembleDebug                (编译 + 依赖)
-  ├── test                         (276 tests)
-  ├── lintDebug                    (静态分析)
-  └── assembleRelease              (R8 + shrinkResources)
+  ├── check-forbidden-files.sh            (~1s)
+  ├── check-architecture-boundaries.sh    (~1s)
+  ├── quality-check.sh                    (ktlintCheck)
+  ├── assembleDebug                       (编译 + 依赖)
+  ├── test                                (276 tests)
+  ├── lintDebug                           (静态分析)
+  └── assembleRelease                     (R8 + shrinkResources)
 ```
 
 ### 为什么单 Job
@@ -100,6 +103,14 @@ build (ubuntu-latest, 30min)
 
 ```bash
 ./scripts/quality-check.sh
+```
+
+### check-architecture-boundaries.sh
+
+检查 9 条架构边界规则（层间依赖、实现细节隔离、token 安全、android.util.Log 限制、敏感内容扫描）。本地运行：
+
+```bash
+./scripts/check-architecture-boundaries.sh
 ```
 
 ### check-forbidden-files.sh

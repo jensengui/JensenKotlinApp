@@ -28,6 +28,7 @@
 | 18 | Release Build / ProGuard / Build Hardening | 已完成 | 未提交 | minifyEnabled, shrinkResources, R8 rules, release-check.sh, CI assembleRelease |
 | 19 | README / Architecture Portfolio Packaging | 已完成 | 未提交 | README.md, project-overview.md, portfolio-guide.md, 项目展示包装 |
 | 20 | Static Analysis / Code Quality | 已完成 | 未提交 | ktlint 14.2.0, quality-check.sh, quality-format.sh, .editorconfig |
+| 21 | Architecture Boundary Check | 已完成 | 未提交 | check-architecture-boundaries.sh, 9 条架构规则, CI 架构门禁 |
 
 ## 模块依赖关系演进
 
@@ -215,7 +216,8 @@ data:content  (Android Library + serialization)  ← 从 Kotlin Library 切换
 - **Stage 18**: Release Build / ProGuard / Build Hardening、minifyEnabled + shrinkResources、Retrofit R8 最小规则、release-check.sh、CI 加入 assembleRelease、不配置 signingConfig、不提交 keystore、不新增三方库。
 - **Stage 19**: README / Architecture Portfolio Packaging、README.md 项目入口、project-overview.md 架构全景、portfolio-guide.md 面试讲解、文档包装不修改代码、不夸大项目能力。
 - **Stage 20**: Static Analysis / Code Quality、ktlint 14.2.0、ktlintCheck/ktlintFormat、quality-check.sh/quality-format.sh、.editorconfig 代码风格配置、CI 加入 ktlintCheck、暂不引入 detekt、不修改业务逻辑。
+- **Stage 21**: Architecture Boundary Check、9 条架构规则、check-architecture-boundaries.sh、纯 bash+grep 零依赖、CI 加入架构门禁、不修改业务逻辑/不引入新依赖。
 
 ## 后续阶段规划（待定）
 
-- Stage 21: Hilt 测试替换 + 真实 Auth/Token 接入
+- Stage 22: Hilt 测试替换 + 真实 Auth/Token 接入

@@ -29,6 +29,9 @@ jobs:
       - run: chmod +x ./scripts/check-forbidden-files.sh
       - run: ./scripts/check-forbidden-files.sh
 
+      - run: chmod +x ./scripts/check-architecture-boundaries.sh
+      - run: ./scripts/check-architecture-boundaries.sh
+
       - run: chmod +x ./scripts/quality-check.sh
       - run: ./scripts/quality-check.sh
 
