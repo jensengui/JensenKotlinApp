@@ -14,6 +14,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+/**
+ * 应用级导航 ViewModel，负责 session → AppStartState 的映射。
+ *
+ * 通过 [ObserveSessionUseCase] 订阅会话状态，将 [SessionStatus] 映射为
+ * [AppStartState]（LoggedIn / LoggedOut / SessionExpired / Loading）。
+ * [onLogout] 清除会话并触发状态重映射。
+ *
+ * **边界**：此 ViewModel 不持有 NavController / Context / Activity 引用。
+ * 导航跳转由 [AppNavHost] 根据 [startState] 决定，ViewModel 只提供状态。
+ */
 @HiltViewModel
 class AppNavViewModel
     @Inject

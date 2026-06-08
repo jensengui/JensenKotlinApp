@@ -5,6 +5,16 @@ import com.example.jensenkotlinapp.core.network.NetworkResult
 import com.example.jensenkotlinapp.data.content.dto.ContentDto
 import com.example.jensenkotlinapp.domain.content.ContentQuery
 
+/**
+ * 假数据源实现，返回 25 条中文技术文章示例数据。
+ *
+ * 支持三种模式（由 [FakeContentMode] 控制）：
+ * - Success：返回正常数据，支持关键词过滤和分页裁剪
+ * - Empty：返回空列表，用于测试无数据场景
+ * - Error：返回 NetworkError.Unknown，用于测试错误场景
+ *
+ * 此实现不依赖网络，是当前项目的默认数据源。
+ */
 internal class FakeContentRemoteDataSource(
     private val mode: FakeContentMode = FakeContentMode.Success,
 ) : ContentRemoteDataSource {

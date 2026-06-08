@@ -11,6 +11,17 @@ import com.example.jensenkotlinapp.domain.content.ContentPage
 import com.example.jensenkotlinapp.domain.content.ContentQuery
 import com.example.jensenkotlinapp.domain.content.ContentRepository
 
+/**
+ * [ContentRepository] 的核心实现，采用 online-first + Room 缓存回退策略。
+ *
+ * 列表请求流程：
+ * 1. 先请求远程数据源（Fake 或 Retrofit）
+ * 2. 成功 → 写入 Room 缓存 + 返回结果
+ * 3. 失败 → 从 Room 缓存读取；缓存也为空时才返回错误
+ *
+ * 详情请求流程同理，单条数据也走 remote-first + cache-fallback。
+ * 此策略确保在网络不可用时仍能展示最近一次成功缓存的数据。
+ */
 internal class ContentRepositoryImpl(
     private val remoteDataSource: ContentRemoteDataSource,
     private val localDataSource: ContentLocalDataSource,

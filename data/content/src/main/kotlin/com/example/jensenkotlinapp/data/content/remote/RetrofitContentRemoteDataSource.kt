@@ -6,6 +6,12 @@ import com.example.jensenkotlinapp.data.content.ContentRemoteDataSource
 import com.example.jensenkotlinapp.data.content.dto.ContentDto
 import com.example.jensenkotlinapp.domain.content.ContentQuery
 
+/**
+ * 基于 Retrofit + [ContentApiService] 的远程数据源实现。
+ *
+ * 通过 [safeApiCall] 包装所有网络请求，将异常统一转换为
+ * [NetworkResult]。支持客户端侧关键词过滤和分页裁剪。
+ */
 internal class RetrofitContentRemoteDataSource(
     private val apiService: ContentApiService,
 ) : ContentRemoteDataSource {

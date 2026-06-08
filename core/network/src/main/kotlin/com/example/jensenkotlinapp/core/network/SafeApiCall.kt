@@ -5,6 +5,17 @@ import retrofit2.HttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
 
+/**
+ * 安全调用 Retrofit 请求，将各类异常统一转换为 [NetworkResult.Error]。
+ *
+ * 捕获链路：SocketTimeoutException → IOException → HttpException →
+ * SerializationException → 兜底 Exception。data 层的
+ * RetrofitContentRemoteDataSource 通过此函数执行所有网络请求，
+ * 避免 try-catch 散落在各调用点。
+ *
+ * 注意：此函数不处理 401 自动刷新 Token 或重试逻辑，这些属于
+ * OkHttp Authenticator 层的职责，当前项目未实现。
+ */
 suspend inline fun <T> safeApiCall(crossinline call: suspend () -> T): NetworkResult<T> =
     try {
         NetworkResult.Success(call())

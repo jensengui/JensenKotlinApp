@@ -1,12 +1,14 @@
 package com.example.jensenkotlinapp.core.common
 
 /**
- * A sealed result type that represents the outcome of an operation.
+ * 表示一个操作的统一返回类型，用于替代 try-catch 和异常传播。
  *
- * `AppResult.Success` wraps the expected data, while `AppResult.Error` wraps an
- * [AppError] describing what went wrong. This unified pattern avoids throwing
- * exceptions for expected failure modes and makes error handling explicit at
- * the call site.
+ * [AppResult.Success] 包装成功数据，[AppResult.Error] 包装 [AppError]。
+ * 所有 UseCase 和 Repository 接口通过此类型返回结果，使得错误处理
+ * 在调用链上显式可见。
+ *
+ * 数据流转方向：data 层 RepositoryImpl → domain 层 UseCase →
+ * feature 层 ViewModel，每层都可以在 AppResult 上做模式匹配。
  */
 sealed class AppResult<out T> {
     data class Success<T>(
@@ -19,31 +21,15 @@ sealed class AppResult<out T> {
 }
 
 /**
- * A sealed type representing the category and details of an error.
+ * 表示应用内部统一的错误类型，共 10 个子类型。
  *
- * Every subclass carries an optional human-readable [message]. When message
- * is null, [ErrorMessageMapper] provides a default user-facing string.
+ * data 层会将 [NetworkError] 或异常转换为 AppError 后向上传播。
+ * feature 层通过 [ErrorMessageMapper] 将 AppError 映射为用户可读
+ * 文案，不应直接展示 [message] 或子类型名称。
  *
- * Categories:
- * - **Network**: connectivity failures (with optional root cause).
- * - **Server**: HTTP-level errors with a status code.
- * - **Unauthorized**: request not authorized (typically HTTP 401).
- * - **Forbidden**: access denied (typically HTTP 403).
- * - **NotFound**: resource not found (typically HTTP 404).
- * - **Validation**: input validation failures (carries a [field] name).
- * - **Business**: business-rule violations (e.g. wrong credentials).
- * - **Serialization**: data serialization/deserialization failures.
- * - **SessionExpired**: local session token has expired.
- * - **Unknown**: unexpected errors that do not fall into the above.
- *
- * [Unauthorized] and [SessionExpired] are distinct:
- * - Unauthorized comes from the network layer (HTTP 401) and does not
- *   automatically clear the session.
- * - SessionExpired comes from local token-expiry judgement or a future
- *   401 auto-clear strategy.
- *
- * Raw platform/library exceptions should be converted into [AppError]
- * before propagating to upper layers.
+ * [AppError.Unauthorized] 与 [AppError.SessionExpired] 的区别：
+ * - Unauthorized 来自网络层 HTTP 401 响应，不自动清除本地会话。
+ * - SessionExpired 来自本地 Token 过期时间判断。
  */
 sealed class AppError {
     abstract val message: String?

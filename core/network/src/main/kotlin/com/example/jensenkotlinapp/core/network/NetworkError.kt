@@ -1,5 +1,12 @@
 package com.example.jensenkotlinapp.core.network
 
+/**
+ * 网络层错误分类，只在 core:network 和 data 层内部使用。
+ *
+ * 与 [AppError][com.example.jensenkotlinapp.core.common.AppError] 的
+ * 区别：[NetworkError] 描述网络传输层面的问题（超时、HTTP 状态码、
+ * 序列化失败等），由 data 层 Mapper 转换为 AppError 后再暴露给上层。
+ */
 sealed class NetworkError(
     open val message: String,
 ) {
